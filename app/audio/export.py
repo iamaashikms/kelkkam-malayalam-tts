@@ -40,7 +40,7 @@ def export(wav: Path, audio_format: str, sound: Sound = Sound()) -> Path:  # noq
         if sound.is_natural:
             destination = wav.with_suffix(f".{audio_format}")
         else:
-            destination = wav.with_name(f"{wav.stem}-{sound.tag}.{audio_format}")
+            destination = wav.with_name(f"{wav.stem}~{sound.tag}.{audio_format}")
             _remove_other_sounds(wav, sound)
         if not destination.exists():
             _encode(wav, destination, audio_format, sound)
@@ -50,16 +50,20 @@ def export(wav: Path, audio_format: str, sound: Sound = Sound()) -> Path:  # noq
 def delete_audio(wav: Path) -> None:
     """Delete a recording with every format and sound made from it."""
     with _lock:
-        for path in [wav, *wav.parent.glob(f"{wav.stem}[.-]*")]:
-            if path.suffix != ".json":
-                path.unlink(missing_ok=True)
+        for path in [*(wav.with_suffix(f".{f}") for f in MEDIA_TYPES), *_changed_sounds(wav)]:
+            path.unlink(missing_ok=True)
 
 
 def _remove_other_sounds(wav: Path, sound: Sound) -> None:
     """Keep one changed sound per conversion: trying many on a long text would fill the disk."""
-    for path in wav.parent.glob(f"{wav.stem}-*"):
-        if not path.name.startswith(f"{wav.stem}-{sound.tag}."):
+    for path in _changed_sounds(wav):
+        if not path.name.startswith(f"{wav.stem}~{sound.tag}."):
             path.unlink(missing_ok=True)
+
+
+def _changed_sounds(wav: Path) -> list[Path]:
+    # Names are free text, so they must not be used as a search pattern.
+    return [path for path in wav.parent.glob("*~*") if path.name.startswith(f"{wav.stem}~")]
 
 
 def _encode(wav: Path, destination: Path, audio_format: str, sound: Sound) -> None:
