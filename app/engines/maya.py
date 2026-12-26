@@ -62,6 +62,7 @@ VOICES = (
 
 _FRAMES_PER_SECOND = 12.5
 _LANGUAGE = "ml"
+_SILENCE = 0.001  # -60 dBFS; the model's own silence is about -73
 
 
 class MayaEngine:
@@ -153,4 +154,17 @@ class MayaEngine:
             mx.clear_cache()
         if not parts:
             raise SynthesisError("The speech model returned no audio.")
-        return np.concatenate(parts)
+        return drop_false_start(np.concatenate(parts), self.sample_rate)
+
+
+def drop_false_start(audio: Samples, sample_rate: int) -> Samples:
+    """Remove the beginning of a new sound after the speech has ended.
+
+    The model often decides to stop one step late. By then it has fallen silent and started another
+    sound, which is cut off after 80 ms and is heard as a noise between two pieces.
+    """
+    step = int(sample_rate / _FRAMES_PER_SECOND)
+    before = audio[-step - step // 2 : -step]
+    if len(before) and float(np.sqrt(np.mean(before**2))) < _SILENCE:
+        return audio[:-step]
+    return audio

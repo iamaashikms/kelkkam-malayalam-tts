@@ -13,8 +13,9 @@ from app.engines.base import Samples
 
 _FRAME_SECONDS = 0.02
 _SPEECH_LEVEL = 0.01  # about -40 dBFS
-_KEEP_SECONDS = 0.06  # silence left around speech, so soft consonants are not clipped
-_FADE_SECONDS = 0.008
+_KEEP_SECONDS = 0.1  # left around speech, so soft consonants and breaths are not clipped
+_FADE_IN_SECONDS = 0.01
+_FADE_OUT_SECONDS = 0.05
 _PEAK = 0.89  # -1 dBFS
 
 
@@ -38,13 +39,18 @@ def trim(audio: Samples, sample_rate: int) -> Samples:
         raise AudioProcessingError("A piece of audio is silent.")
     keep = int(sample_rate * _KEEP_SECONDS)
     trimmed = audio[max(0, bounds[0] - keep) : bounds[1] + keep].copy()
-    fade = min(int(sample_rate * _FADE_SECONDS), len(trimmed) // 2)
-    if fade:
-        ramp = np.linspace(0.0, 1.0, fade, dtype=np.float32)
-        trimmed[:fade] *= ramp
-        trimmed[-fade:] *= ramp[::-1]
+    trimmed -= trimmed.mean()  # an offset would click where the pause begins
+    fade_in = _ramp(min(int(sample_rate * _FADE_IN_SECONDS), len(trimmed) // 2))
+    fade_out = _ramp(min(int(sample_rate * _FADE_OUT_SECONDS), len(trimmed) // 2))
+    trimmed[: len(fade_in)] *= fade_in
+    trimmed[len(trimmed) - len(fade_out) :] *= fade_out[::-1]
     peak = float(np.max(np.abs(trimmed)))
     return trimmed * (_PEAK / peak) if peak > _PEAK else trimmed
+
+
+def _ramp(length: int) -> Samples:
+    """A smooth rise from 0 to 1, without the corners of a straight line."""
+    return (0.5 - 0.5 * np.cos(np.linspace(0, np.pi, length))).astype(np.float32)
 
 
 def save_chunk(path: Path, audio: Samples, sample_rate: int) -> None:
