@@ -6,6 +6,8 @@ Version 1.0.0, 26 December 2026. All five phases are done; see [TASKS.md](TASKS.
 |---|---|
 | Automated tests | Passing (`./scripts/check.sh --model`) |
 | Long text (2,000 characters, 16 parts) | All parts present and in order; 5.2% characters differ in transcription |
+| Very long text (68 parts) | 11 min 22 s of audio in 7 min 18 s, after a forced crash at part 3; it continued from there. All parts in order; 2.4% characters differ in transcription |
+| Clean installation | Works from a fresh clone. The model files were copied, and setup repaired two that were removed on purpose |
 | Offline | Converted with all network access blocked by macOS |
 | Memory | 3.7 GB for the app during a long conversion, constant |
 | Speed | 1.57x real time on an M4 Pro in Low Power Mode |
@@ -13,7 +15,7 @@ Version 1.0.0, 26 December 2026. All five phases are done; see [TASKS.md](TASKS.
 ## Not verified
 
 - How natural the voices sound to a Malayalam speaker
-- Real conversions longer than 3 minutes of audio (joining is tested with 200 generated parts)
+- Real conversions longer than 11 minutes of audio
 - Macs other than the M4 Pro
 - Voice quality of the full-size model compared with the 8-bit one
 
