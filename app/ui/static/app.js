@@ -30,6 +30,7 @@ function setBusy(busy) {
   $("convert").disabled = busy;
   $("cancel").hidden = !busy;
   $("cancel").disabled = false;
+  $("cancel").textContent = "Stop";
 }
 
 function setStatus(message, fraction) {
@@ -82,6 +83,7 @@ function showResult(job) {
     }),
   );
   $("result").hidden = false;
+  $("result").scrollIntoView({ block: "nearest" });
 }
 
 async function follow(id) {
@@ -132,6 +134,7 @@ $("form").addEventListener("submit", async (event) => {
 
 $("cancel").addEventListener("click", async () => {
   $("cancel").disabled = true;
+  $("cancel").textContent = "Stopping…"; // the part being read has to finish first
   try {
     await api(`/api/jobs/${jobId}/cancel`, { method: "POST" });
   } catch (error) {

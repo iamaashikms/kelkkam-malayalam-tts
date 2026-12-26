@@ -5,11 +5,14 @@ from __future__ import annotations
 import logging
 import shutil
 import subprocess
+import threading
 from pathlib import Path
 
 from app.core.errors import AudioProcessingError
 
 logger = logging.getLogger(__name__)
+
+_lock = threading.Lock()  # two quick clicks must not write the same file at once
 
 MEDIA_TYPES = {"wav": "audio/wav", "mp3": "audio/mpeg", "m4a": "audio/mp4"}
 _ENCODERS = {
@@ -29,9 +32,12 @@ def export(wav: Path, audio_format: str) -> Path:
         return wav
     if audio_format not in _ENCODERS:
         raise AudioProcessingError(f"Unsupported audio format: {audio_format}")
-    destination = wav.with_suffix(f".{audio_format}")
-    if destination.exists():
-        return destination
+    with _lock:
+        destination = wav.with_suffix(f".{audio_format}")
+        return destination if destination.exists() else _encode(wav, destination, audio_format)
+
+
+def _encode(wav: Path, destination: Path, audio_format: str) -> Path:
     ffmpeg = ffmpeg_path()
     if ffmpeg is None:
         raise AudioProcessingError(
