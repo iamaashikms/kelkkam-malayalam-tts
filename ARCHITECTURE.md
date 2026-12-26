@@ -36,8 +36,10 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
 2. **Normalise**: modern chillu spelling, units, symbols; Maya's rules turn numbers into words; case
    endings are attached to them (`1990-ൽ` → `തൊണ്ണൂറിൽ`). Markdown marks and emoji are dropped.
 3. **Split** into pieces of up to 220 characters: at paragraphs, then sentences, clauses, words.
-4. **Speak** each piece. `maya.py` removes the false start Maya leaves after the end of the speech. A piece that is silent, or far too short or long for its text, is generated
-   again with another seed, then in smaller parts, before the conversion fails.
+4. **Speak** the pieces. An engine gets all of them and returns each one when it is ready, in any order.
+   `maya_batch.py` reads up to 12 at once; `maya.py` removes the false start Maya leaves after the end of
+   the speech. A piece that is silent, or far too short or long for its text, is generated again with
+   another seed, then in smaller parts, before the conversion fails.
 5. **Save** each piece to `data/work/<hash of model, voice, mood and text>/`. The same text finds the same
    folder, which is how an interrupted conversion continues.
 6. **Join**: decode each piece, add pauses, write one mono 16-bit WAV at the engine's own rate. One

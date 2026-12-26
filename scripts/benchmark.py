@@ -1,4 +1,4 @@
-"""Measure speed and memory of the speech model on this Mac: python -m scripts.benchmark"""
+"""Measure speed and memory of Maya on this Mac: python -m scripts.benchmark"""
 
 from __future__ import annotations
 
@@ -20,14 +20,14 @@ def main() -> None:
     started = time.perf_counter()
     engine.load()
     print(f"load: {time.perf_counter() - started:.1f} s")
-    engine.synthesize("നമസ്കാരം.", "Jahnavi", seed=1)  # warm-up
-    for run in range(3):
+    for parts in (1, 1, 4, 12, 24):  # the first run includes the warm-up
         started = time.perf_counter()
-        audio = engine.synthesize(TEXT, "Jahnavi", seed=run)
+        pieces = engine.synthesize_many([TEXT] * parts, "Jahnavi", "", seed=1)
+        seconds = sum(len(audio) for _, audio in pieces) / engine.sample_rate
         elapsed = time.perf_counter() - started
-        seconds = len(audio) / engine.sample_rate
         print(
-            f"run {run + 1}: {seconds:.1f} s of speech in {elapsed:.1f} s, {seconds / elapsed:.2f}x"
+            f"{parts:2} parts: {seconds:.0f} s of speech in {elapsed:.1f} s, "
+            f"{seconds / elapsed:.1f}x real time"
         )
     print(f"peak model memory: {mx.get_peak_memory() / 1e9:.1f} GB")
 

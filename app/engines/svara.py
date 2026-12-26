@@ -1,6 +1,6 @@
 """Svara v1 on Apple Silicon: a language model that writes audio codes, and can act out a mood.
 
-Like Maya, load() and synthesize() must run on one thread (see maya.py).
+Like Maya, load() and synthesize_many() must run on one thread (see maya.py).
 """
 
 from __future__ import annotations
@@ -16,7 +16,7 @@ import numpy as np
 from numpy.typing import NDArray
 
 from app.core.errors import ModelLoadError, SynthesisError
-from app.engines.base import ModelFiles, Mood, Samples, Voice, are_downloaded
+from app.engines.base import ModelFiles, Mood, OneAtATime, Samples, Voice, are_downloaded
 from app.engines.numbers import expand_malayalam_numbers
 
 logger = logging.getLogger(__name__)
@@ -58,7 +58,7 @@ _REPETITION_PENALTY, _REPETITION_WINDOW = 1.3, 20
 _WINDOW_FRAMES, _CONTEXT_FRAMES = 32, 2
 
 
-class SvaraEngine:
+class SvaraEngine(OneAtATime):
     id = "svara"
     label = "Svara"
     description = "Can speak with a mood, such as sad or fearful. Two voices."

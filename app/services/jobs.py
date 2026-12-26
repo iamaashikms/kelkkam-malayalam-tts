@@ -87,18 +87,18 @@ class JobManager:
             return
         job.status = JobStatus.PREPARING
         began = time.monotonic()
-        started: float | None = None
+        first: tuple[float, int] | None = None  # pieces kept from an earlier try took no time
         voice = next(v.short_label for v in speaker.engine.voices if v.id == speaker.voice)
         # Chosen when the work starts: earlier conversions in the queue may take the same name.
         recording_id = self._library.free_id(file_name(name, text, voice))
 
         def on_progress(done: int, total: int) -> None:
-            nonlocal started
+            nonlocal first
             now = time.monotonic()
-            if started is None:
-                started = now
+            started, already_done = first = first or (now, done)
+            made = done - already_done
             job.done, job.total, job.status = done, total, JobStatus.CONVERTING
-            job.seconds_left = (now - started) / done * (total - done) if done else None
+            job.seconds_left = (now - started) / made * (total - done) if made else None
 
         try:
             result = self._service.convert(
