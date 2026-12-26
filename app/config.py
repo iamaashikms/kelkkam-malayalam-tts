@@ -38,5 +38,6 @@ class Settings:
         return self.data_dir / "work"
 
     @property
-    def output_dir(self) -> Path:
-        return self.data_dir / "output"
+    def generated_dir(self) -> Path:
+        """Finished audio. It stays until the user deletes it or refreshes the page."""
+        return self.data_dir / "generated"

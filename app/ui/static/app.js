@@ -1,3 +1,5 @@
+import { attachSpectrum } from "./spectrum.js";
+
 const $ = (id) => document.getElementById(id);
 const POLL_MS = 600;
 const ACTIVE = ["queued", "preparing", "converting"];
@@ -6,7 +8,8 @@ let maxChars = Infinity;
 let formats = ["wav"];
 let engines = [];
 let jobId = null;
-let finished = null; // the conversion in the player
+let recordings = []; // newest first
+let current = null; // the recording in the player
 let resume = { place: 0, playing: false };
 
 const SOUND = {
@@ -74,41 +77,129 @@ function showJob(job) {
     showError(job.error);
   }
   if (job.status === "done") {
-    finished = job;
-    resume = { place: 0, playing: false };
-    setStatus("Done.", 1);
-    $("result").hidden = false;
-    loadAudio();
-    $("result").scrollIntoView({ block: "nearest" });
+    setStatus(`Done in ${formatTime(job.recording.seconds_taken)}.`, 1);
+    addFinished(job.recording);
   }
+}
+
+function addFinished(recording) {
+  recordings = [recording, ...recordings.filter((other) => other.id !== recording.id)];
+  if ($("player").paused) select(recording); // never interrupt what is being listened to
+  showRecordings();
+}
+
+function nameOf(recording) {
+  const engine = engines.find((e) => e.id === recording.engine);
+  const label = (list, id) => list?.find((item) => item.id === id)?.label.split(" – ")[0] ?? id;
+  const mood = recording.mood && label(engine?.moods, recording.mood);
+  const voice = label(engine?.voices, recording.voice);
+  return [engine?.label ?? recording.engine, voice, mood].filter(Boolean).join(" · ");
+}
+
+function element(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  node.textContent = text;
+  return node;
+}
+
+function button(text, name, action) {
+  const node = element("button", "", text);
+  node.type = "button";
+  node.setAttribute("aria-label", `${text}: ${name}`);
+  node.addEventListener("click", action);
+  return node;
+}
+
+function showRecordings() {
+  $("library").hidden = recordings.length === 0;
+  $("recordings").replaceChildren(
+    ...recordings.map((recording) => {
+      const name = nameOf(recording);
+      const about = element("div", "about", "");
+      const preview = element("p", "preview", recording.text);
+      preview.lang = "ml";
+      const facts = [
+        `${formatTime(recording.duration)} long`,
+        formatCount(recording.words, "word"),
+        `made in ${formatTime(recording.seconds_taken)}`,
+      ];
+      about.append(
+        element("p", "speaker", name),
+        preview,
+        element("p", "hint", facts.join(" · ")),
+      );
+      const row = element("li", "", "");
+      row.setAttribute("aria-current", String(recording.id === current?.id));
+      row.append(
+        about,
+        button("Play", name, () => {
+          select(recording);
+          showRecordings();
+          $("player").play().catch(() => {});
+          $("result").scrollIntoView({ block: "nearest" });
+        }),
+        button("Delete", name, () => remove(recording)),
+      );
+      return row;
+    }),
+  );
+}
+
+function select(recording) {
+  current = recording;
+  resume = { place: 0, playing: false };
+  $("now").textContent = nameOf(recording);
+  $("result").hidden = false;
+  loadAudio({ fromStart: true });
+  $("result").scrollIntoView({ block: "nearest" });
+}
+
+function closePlayer() {
+  current = null;
+  $("player").pause();
+  $("player").removeAttribute("src");
+  $("player").load();
+  $("result").hidden = true;
+}
+
+async function remove(recording) {
+  if (!window.confirm(`Delete this audio?\n${nameOf(recording)}`)) return;
+  showError(null);
+  try {
+    await api(`/api/recordings/${recording.id}`, { method: "DELETE" });
+  } catch (error) {
+    if (error.status !== 404) return showError(error.message); // 404: it is gone already
+  }
+  recordings = recordings.filter((other) => other.id !== recording.id);
+  if (current?.id === recording.id) closePlayer();
+  showRecordings();
 }
 
 function audioUrl(format) {
   const changed = SOUND_NAMES.filter((name) => Number($(name).value) !== SOUND[name].normal);
   const query = new URLSearchParams(changed.map((name) => [name, $(name).value])).toString();
-  return `/api/jobs/${finished.id}/audio.${format}${query && `?${query}`}`;
+  return `/api/recordings/${current.id}/audio.${format}${query && `?${query}`}`;
 }
 
 /** Put the finished audio in the player with the current sound, at the same place in the text. */
-function loadAudio() {
+function loadAudio({ fromStart = false } = {}) {
   const player = $("player");
-  if (player.readyState > 0) {
+  if (player.readyState > 0 && !fromStart) {
     // Not while an earlier change is still loading: then the last known place counts.
     resume = { place: player.currentTime / player.duration, playing: !player.paused };
   }
   player.src = audioUrl("wav");
   player.onloadedmetadata = () => {
-    setStatus(`Done. The audio is ${formatTime(player.duration)} long.`, 1);
     if (resume.place < 1) player.currentTime = resume.place * player.duration;
     if (resume.playing) player.play().catch(() => {});
   };
-  setStatus("Preparing the sound…", 1);
   $("downloads").replaceChildren(
     ...formats.map((format) => {
       const link = document.createElement("a");
       link.className = "button";
       link.href = audioUrl(format);
-      link.download = `malayalam-speech.${format}`;
+      link.download = `${current.id}.${format}`;
       link.textContent = `Download ${format.toUpperCase()}`;
       return link;
     }),
@@ -127,7 +218,7 @@ function soundChanged() {
   showSoundValues();
   for (const name of SOUND_NAMES) localStorage.setItem(name, $(name).value);
   showError(null);
-  if (finished) loadAudio();
+  if (current) loadAudio();
 }
 
 function fillSelect(id, options, saved) {
@@ -163,10 +254,26 @@ async function follow(id) {
   }
 }
 
+function formatCount(number, unit) {
+  return `${number.toLocaleString("en")} ${unit}${number === 1 ? "" : "s"}`;
+}
+
 function updateCount() {
-  const length = $("text").value.length;
-  const over = length > maxChars ? `, over the limit of ${maxChars.toLocaleString("en")}` : "";
-  $("count").textContent = `${length.toLocaleString("en")} characters${over}`;
+  const text = $("text").value;
+  const words = text.split(/\s+/).filter(Boolean).length;
+  const over = text.length > maxChars ? `, over the limit of ${maxChars.toLocaleString("en")}` : "";
+  $("count").textContent =
+    `${formatCount(words, "word")} · ${formatCount(text.length, "character")}${over}`;
+}
+
+/** A refresh starts afresh: it deletes all audio and stops what is running. */
+async function clearAfterRefresh() {
+  const [visit] = performance.getEntriesByType("navigation");
+  // Browsers also reload pages by themselves to save memory. That must not delete anything.
+  if (visit?.type !== "reload" || document.wasDiscarded) return;
+  await api("/api/recordings", { method: "DELETE" });
+  localStorage.removeItem("job");
+  $("text").value = "";
 }
 
 $("text").addEventListener("input", updateCount);
@@ -188,8 +295,7 @@ $("reset").addEventListener("click", () => {
   soundChanged();
 });
 $("player").addEventListener("error", async () => {
-  if (!finished) return;
-  $("progress").hidden = true;
+  if (!current) return;
   // The player does not say why, so ask the app.
   await api(audioUrl("wav"), { headers: { Range: "bytes=0-0" } })
     .then(() => showError("The audio could not be played. Try another sound setting."))
@@ -199,9 +305,6 @@ $("player").addEventListener("error", async () => {
 $("form").addEventListener("submit", async (event) => {
   event.preventDefault();
   showError(null);
-  finished = null;
-  $("result").hidden = true;
-  $("player").removeAttribute("src");
   $("progress").hidden = true;
   setBusy(true);
   try {
@@ -234,8 +337,11 @@ $("cancel").addEventListener("click", async () => {
 });
 
 async function start() {
+  attachSpectrum($("player"), $("spectrum"));
   updateCount();
   try {
+    await clearAfterRefresh();
+    updateCount();
     const status = await api("/api/status");
     ({ formats, engines, max_text_chars: maxChars } = status);
     const usable = engines.filter((engine) => engine.installed);
@@ -255,6 +361,8 @@ async function start() {
     const saved = localStorage.getItem("engine");
     $("engine").value = (usable.find((engine) => engine.id === saved) ?? usable[0]).id;
     showEngine();
+    recordings = await api("/api/recordings");
+    showRecordings();
     if (formats.length === 1) {
       $("sound").disabled = true;
       $("sound-note").textContent = "Install FFmpeg (brew install ffmpeg) to use these settings.";
@@ -266,9 +374,11 @@ async function start() {
     showError(error.message);
     return;
   }
-  // After a page reload, pick up the last conversion if the app still has it.
+  // When the page is opened again, pick up a conversion that is still running.
   const last = localStorage.getItem("job");
-  if (last) await follow(last).catch(() => localStorage.removeItem("job"));
+  if (!last) return;
+  const job = await api(`/api/jobs/${last}`).catch(() => null);
+  if (job && ACTIVE.includes(job.status)) await follow(last).catch((error) => showError(error.message));
 }
 
 start();

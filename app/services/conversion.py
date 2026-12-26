@@ -94,17 +94,18 @@ class ConversionService:
         shutil.rmtree(work, ignore_errors=True)
         return ConversionResult(destination, duration)
 
-    def remove_old_files(self) -> None:
-        """Delete unfinished work and finished audio that is older than the configured age."""
+    def remove_old_pieces(self) -> None:
+        """Delete pieces of conversions that were left unfinished long ago."""
         oldest = time.time() - self._settings.keep_days * 86_400
-        for folder in (self._settings.work_dir, self._settings.output_dir):
-            for path in folder.glob("*"):
-                if path.stat().st_mtime >= oldest:
-                    continue
-                if path.is_dir():
-                    shutil.rmtree(path, ignore_errors=True)
-                else:
-                    path.unlink(missing_ok=True)
+        for path in self._settings.work_dir.glob("*"):
+            if path.stat().st_mtime < oldest:
+                shutil.rmtree(path, ignore_errors=True)
+
+    def forget_everything(self) -> None:
+        """Delete all unfinished pieces and free the memory of the engines."""
+        shutil.rmtree(self._settings.work_dir, ignore_errors=True)
+        for engine in self._engines:
+            engine.unload()
 
     def _load_only(self, engine: TTSEngine) -> None:
         """Two large models at once would not fit in the memory of a 16 GB Mac."""

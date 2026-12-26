@@ -36,13 +36,15 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
 2. **Normalise**: modern chillu spelling, units, symbols; Maya's rules turn numbers into words; case
    endings are attached to them (`1990-ൽ` → `തൊണ്ണൂറിൽ`). Markdown marks and emoji are dropped.
 3. **Split** into pieces of up to 220 characters: at paragraphs, then sentences, clauses, words.
-4. **Speak** each piece. A piece that is silent, or far too short or long for its text, is generated
+4. **Speak** each piece. `maya.py` removes the false start Maya leaves after the end of the speech. A piece that is silent, or far too short or long for its text, is generated
    again with another seed, then in smaller parts, before the conversion fails.
 5. **Save** each piece to `data/work/<hash of model, voice, mood and text>/`. The same text finds the same
    folder, which is how an interrupted conversion continues.
 6. **Join**: decode each piece, add pauses, write one mono 16-bit WAV at the engine's own rate. One
    piece is in memory at a time. The work folder is then deleted.
-7. **Sound**: `audio.wav?speed=1.2&pitch=-2&tone=1` makes an adjusted copy with FFmpeg. The original
+7. **Keep**: `services/library.py` stores the WAV and a JSON description in `data/generated/`. These
+   files are the list the page shows; there is no database.
+8. **Sound**: `audio.wav?speed=1.2&pitch=-2&tone=1` makes an adjusted copy with FFmpeg. The original
    stays, so changing a setting never makes the speech again.
 
 ## Things to know
@@ -50,6 +52,9 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
 - **One thread for the model.** MLX arrays belong to the thread that made them, so the single-worker
   pool in `jobs.py` is required, not a simplification. A model stays loaded
   until another engine is used; `ConversionService` keeps only one in memory.
+- **Refresh clears everything.** On a reload the page calls `DELETE /api/recordings`. Audio goes at once;
+  unfinished pieces and models go on the worker thread, after the piece being read. Reloads that the
+  browser does by itself (`document.wasDiscarded`) are ignored.
 - **Pinned versions.** `mlx-audio` is pinned exactly because `maya.py` sets a private attribute to
   load the codec from `models/`. Model files are pinned by commit in each adapter.
 - **Security.** The server listens on 127.0.0.1 only, refuses other host names (DNS rebinding), and

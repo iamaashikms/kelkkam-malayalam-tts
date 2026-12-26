@@ -148,16 +148,11 @@ def test_only_the_chosen_engine_stays_in_memory(settings: Settings, tmp_path: Pa
     assert second.spoken == ["മലയാളം."]
 
 
-def test_only_old_files_are_removed(settings: Settings) -> None:
-    settings.output_dir.mkdir(parents=True)
-    (settings.work_dir / "old").mkdir(parents=True)
-    old, new = settings.output_dir / "old.wav", settings.output_dir / "new.wav"
-    old.touch()
-    new.touch()
+def test_only_old_unfinished_pieces_are_removed(settings: Settings) -> None:
+    old, new = settings.work_dir / "old", settings.work_dir / "new"
+    old.mkdir(parents=True)
+    new.mkdir()
     past = time.time() - 8 * 86_400
-    for path in (old, settings.work_dir / "old"):
-        os.utime(path, (past, past))
-    ConversionService([FakeEngine()], settings).remove_old_files()
-    assert new.exists()
-    assert not old.exists()
-    assert not (settings.work_dir / "old").exists()
+    os.utime(old, (past, past))
+    ConversionService([FakeEngine()], settings).remove_old_pieces()
+    assert list(settings.work_dir.iterdir()) == [new]

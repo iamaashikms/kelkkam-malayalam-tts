@@ -19,7 +19,7 @@
       <textarea id="text" lang="ml" rows="9" spellcheck="false" autofocus
         placeholder="മലയാളം വാചകം ഇവിടെ ടൈപ്പ് ചെയ്യുകയോ പേസ്റ്റ് ചെയ്യുകയോ ചെയ്യുക…"
         aria-describedby="count error"></textarea>
-      <p id="count" class="hint">0 characters</p>
+      <p id="count" class="hint"></p>
 
       <div class="row">
         <div class="field">
@@ -75,9 +75,17 @@
       <progress id="bar" max="1" aria-labelledby="status"></progress>
     </section>
 
-    <section id="result" aria-label="Finished audio" hidden>
+    <section id="result" aria-label="Player" hidden>
+      <h2 id="now"></h2>
+      <canvas id="spectrum" aria-hidden="true"></canvas>
       <audio id="player" controls preload="metadata"></audio>
       <div id="downloads" class="row"></div>
+    </section>
+
+    <section id="library" hidden>
+      <h2>Generated audio</h2>
+      <p class="hint">Saved on this Mac in the app's folder, in data/generated. Refreshing this page deletes all of it, so download what you want to keep.</p>
+      <ul id="recordings"></ul>
     </section>
   </main>
   <script src="app.js" type="module"></script>

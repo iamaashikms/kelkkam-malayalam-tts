@@ -6,6 +6,8 @@ download the result as MP3, WAV or M4A.
 
 - **Three voice engines to choose from**: natural (Maya 2), acted moods (Svara) or very fast (Piper)
 - **Sound controls**: speed, pitch and tone, which you can change even after converting
+- **A list of everything you generate**, to compare voices reading the same text, with a moving
+  spectrum while it plays
 - Reads numbers, dates, times, money, units and English words inside Malayalam text
 - Splits long documents by itself and joins the parts into one file
 - Continues where it stopped if a conversion is interrupted
@@ -76,8 +78,19 @@ cd ~/malayalam-tts && ./scripts/setup.sh svara
 
 To stop the app, close the Terminal window.
 
-**Download what you want to keep.** The app deletes its own copies after 7 days. **Stop** keeps the
-finished parts: converting the same text with the same voice continues from there.
+**Stop** keeps the finished parts for 7 days: converting the same text with the same voice continues
+from there.
+
+### Your generated audio
+
+Every conversion is added to the **Generated audio** list, with its voice, length, word count and the
+time it took. To compare voices, keep the same text, choose another voice and convert again.
+
+- The files are in the app's folder, in `data/generated`. Git ignores them, so they are never uploaded.
+- **Delete** removes one recording.
+- **Refreshing the page deletes all of them**, stops a running conversion, empties the text box and
+  frees the memory of the voices. Download what you want to keep first.
+- Closing the page or the app deletes nothing: the list is there when you open the app again.
 
 ### Choose an engine
 
@@ -164,7 +177,7 @@ Voice engine         reads one piece at a time
    │  4. Verify      a silent, cut-off or stuck piece is made again
    │  5. Save        each finished piece, so an interruption loses nothing
    ▼
-One audio file       pieces joined, with short pauses between them
+One audio file       pieces trimmed, faded and joined, with short pauses between them
    │  6. Sound       your speed, pitch and tone
    ▼
 WAV · MP3 · M4A
@@ -181,6 +194,13 @@ WAV · MP3 · M4A
 - **Piper** is older and much smaller. eSpeak NG first turns the letters into speech sounds
   (phonemes). A compact neural network (VITS) then draws the whole sound wave in one go. It is fast
   enough to need only the processor.
+
+**How the joins stay quiet.** Maya often stops one step (80 ms) too late, after it has already begun
+another sound. The app recognises that false start by the silence before it and removes it. Every piece
+is then trimmed, centred and faded in and out, so that nothing clicks where a pause begins.
+
+**How the spectrum works.** Your browser splits the playing sound into 64 bands, from deep to high, many
+times a second, and draws one bar for each.
 
 **How the sound controls work.** The original speech is kept unchanged, and FFmpeg makes an adjusted
 copy. Speed cuts the sound into tiny overlapping slices and spaces them differently. Pitch plays the

@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.2.0 - 2026-12-26
+
+- Fixed: a short noise between parts. Maya began a new sound after the end of many parts; it is now
+  removed, and all parts fade smoothly into the pauses
+- List of generated audio, kept in `data/generated`, with play and delete buttons
+- Spectrum that moves with the voice
+- Word count for the text, and the time each conversion took
+- Refreshing the page deletes all generated audio and frees the memory. Finished audio is no longer
+  deleted after 7 days
+
 ## 1.1.0 - 2026-12-26
 
 - Choose between three engines: Maya 2, Svara (with moods) and Piper (very fast)
