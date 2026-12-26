@@ -14,7 +14,8 @@ Version 1.0.0, 26 December 2026. All five phases are done; see [TASKS.md](TASKS.
 
 ## Not verified
 
-- How natural the voices sound to a Malayalam speaker
+- How natural each of the ten voices sounds: the owner listened to samples and approved them on
+  2026-12-26, but did not score the voices one by one
 - Real conversions longer than 11 minutes of audio
 - Macs other than the M4 Pro
 - Voice quality of the full-size model compared with the 8-bit one
