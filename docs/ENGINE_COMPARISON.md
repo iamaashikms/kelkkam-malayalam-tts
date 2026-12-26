@@ -19,7 +19,7 @@ times faster and very small.
 | [Indic Parler-TTS](https://huggingface.co/ai4bharat/indic-parler-tts) | Yes, 3 suggested voices | 3.8 GB | No documented Mac support | Apache-2.0 | Needs an account; older |
 | [Svara v1](https://huggingface.co/kenpath/svara-tts-v1) (Oct 2025) | 2 voices | 3.5 GB (8-bit) | mlx-audio, GPU | Apache-2.0 | **Included** for its moods |
 | [Piper](https://huggingface.co/rhasspy/piper-voices/tree/main/ml/ml_IN) Meera and Arjun | 2 voices; English words | 0.06 GB each | CPU | Software GPL-3.0; recordings: terms not confirmed | **Included** for its speed |
-| Piper "google" | 38 crowd-recorded voices | 0.08 GB | CPU | CC-BY-SA-4.0 | Left out: 10 to 21% of characters wrong |
+| Piper "google" | 38 crowd-recorded voices | 0.08 GB | CPU | CC-BY-SA-4.0 | 10 to 21% of characters wrong. Six women **included** since 1.5 at the owner's request |
 | [OmniVoice](https://huggingface.co/k2-fsa/OmniVoice) (2026) | Yes; can whisper | 1.6 GB | mlx-audio, GPU | Weights CC-BY-NC | Left out: non-commercial |
 | [Indic-Speak](https://huggingface.co/iniquitous/indic-speak-mlx-bf16) | 2 voices | 7.6 GB | Community MLX port | Restricted use | Licence and size |
 | [Indic-Mio](https://huggingface.co/SPRINGLab/Indic-Mio) | Yes | 1.2 GB | Written for NVIDIA | Apache-2.0 | No Mac support |
@@ -43,7 +43,12 @@ Lower is better, and the recogniser's own mistakes are included.
 | Siddhant | 3.4% | | Satvik | 5.0% |
 | Svara, woman | 2.8% | | Svara, man | 4.8% |
 | Piper, Meera | 2.1% | | Piper, Arjun | 3.2% |
+| Piper, Lakshmi (13) * | 9.9% | | Piper, Nandini (11) * | 11.0% |
+| Piper, Revathi (5) * | 10.6% | | Piper, Parvathy (16) * | 11.4% |
+| Piper, Anjali (10) * | 11.0% | | Piper, Bhavani (19) * | 11.4% |
 | *MMS baseline* | *3.2%* | | | |
+
+\* Speaker number in the "google" model; four sentences only. They are the clearest women of its 21.
 
 With eight sentences each, small differences between voices mean little.
 

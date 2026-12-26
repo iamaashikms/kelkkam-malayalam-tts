@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.5.0 - 2026-12-26
+
+- Six more women for Piper: Revathi, Bhavani, Lakshmi, Parvathy, Anjali and Nandini. They are less clear
+  than Meera. Run `./scripts/setup.sh` after updating: they need another 77 MB
+
 ## 1.4.0 - 2026-12-26
 
 - Maya 2 is 4 to 5 times faster for texts longer than about a minute of speech: it reads up to 12 parts
