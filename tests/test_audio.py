@@ -58,9 +58,25 @@ def test_join_reports_missing_and_empty_input(tmp_path: Path) -> None:
 def test_trim_removes_silence_and_limits_peaks() -> None:
     silence = np.zeros(RATE, dtype=np.float32)
     trimmed = trim(np.concatenate([silence, tone(1, level=1.4), silence]), RATE)
-    assert len(trimmed) / RATE == pytest.approx(1.12, abs=0.05)
+    assert len(trimmed) / RATE == pytest.approx(1.2, abs=0.05)
     assert np.max(np.abs(trimmed)) <= 0.9
     assert trimmed[0] == trimmed[-1] == 0
+
+
+def test_joins_have_no_clicks(tmp_path: Path) -> None:
+    """Even pieces that start and stop in full voice, off centre, meet the pause smoothly."""
+    parts = []
+    for index in range(3):
+        path = tmp_path / f"{index}.wav"
+        save_chunk(path, trim(tone(1, 150 + 60 * index) + 0.05, RATE), RATE)
+        parts.append((path, 0.35))
+    join_chunks(parts, tmp_path / "all.wav", RATE)
+    audio, _ = sf.read(tmp_path / "all.wav")
+    speech_step = 2 * np.pi * 270 / RATE * 0.3  # the steepest step inside the tones themselves
+    assert np.max(np.abs(np.diff(audio))) < speech_step * 1.2
+    for pause in (1.0, 2.35):
+        edge = audio[int((pause - 0.003) * RATE) : int(pause * RATE)]
+        assert np.max(np.abs(edge)) < 0.01, "the voice fades out before the pause"
 
 
 def test_silent_audio_is_an_error() -> None:
