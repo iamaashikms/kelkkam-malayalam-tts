@@ -46,7 +46,17 @@ _UNIT = re.compile(
     + "|".join(re.escape(u) for u in sorted(_UNITS, key=len, reverse=True))
     + r")\.?(?![A-Za-z\u0d00-\u0d7f])",
 )
-_FRACTIONS = {"½": "അര", "¼": "കാൽ", "¾": "മുക്കാൽ"}
+# Written forms that Maya's number rules would misread, fixed before those rules run.
+_REWRITES = (
+    (re.compile(r"(?<=\d)\s*\*\s*(?=\d)"), " × "),
+    (re.compile(r"(?<=\d)/-"), ""),  # 50/- is an old way to write 50 rupees
+    (re.compile(r"(?<![\d/])1/2(?![\d/])"), "½"),
+    (re.compile(r"(?<![\d/])1/4(?![\d/])"), "¼"),
+    (re.compile(r"(?<![\d/])3/4(?![\d/])"), "¾"),
+    (re.compile(r"(?<=[A-Za-z]{4})-(?=\d)"), " "),  # COVID-19 is a word, not a code to spell out
+)
+# Alone (½ = അര), and joined to the number before it (2½ = രണ്ടര).
+_FRACTIONS = {"½": ("അര", "ര"), "¼": ("കാൽ", "േകാൽ"), "¾": ("മുക്കാൽ", "േമുക്കാൽ")}
 _SYMBOLS = {"&": " ആൻഡ് ", "+": " പ്ലസ് ", "=": " സമം ", "×": " ഗുണം ", "÷": " ഹരണം "}
 
 _PUNCTUATION = str.maketrans(
@@ -72,11 +82,13 @@ _ENDING_PATTERN = "|".join(sorted(map(re.escape, _ENDINGS), key=len, reverse=Tru
 _MARK = "\ue000"  # private-use characters: keep an ending attached while its number is expanded
 _MARK_END = "\ue001"
 _NUMBER_ENDING = re.compile(
-    rf"(?:(?<=\d)|(?<=[APap][Mm]))(?:\s*-\s*|\s+|{_ZWNJ})?({_ENDING_PATTERN})(?![\u0d00-\u0d7f])"
+    rf"(?:(?<=[\d%])|(?<=[APap][Mm]))(?:\s*-\s*|\s+|{_ZWNJ})?({_ENDING_PATTERN})(?![\u0d00-\u0d7f])"
 )
 _MARKED = re.compile(rf"([\u0d00-\u0d7f]+)\s*{_MARK}(.+?){_MARK_END}")
 
-_MARKDOWN = re.compile(r"^\s{0,3}(?:#{1,6}\s+|>\s+|[-*+]\s+)|[*_~|\\^]{1,}", re.MULTILINE)
+_MARKDOWN = re.compile(
+    r"^\s{0,3}(?:#{1,6}\s+|>\s+|[-*+]\s+)|[*~|\\^]+|(?<!\w)_+|_+(?!\w)", re.MULTILINE
+)
 _URL_OR_EMAIL = re.compile(r"\S*(?:://|www\.|@)\S*")
 
 
@@ -108,6 +120,8 @@ def _clean(text: str) -> str:
     text = unicodedata.normalize("NFC", text.replace("\r\n", "\n").replace("\r", "\n"))
     text = re.sub("[\u2028\u2029\v\f]", "\n", text)
     text = _OLD_CHILLU.sub(lambda m: _CHILLUS[m[1]], text)
+    for pattern, replacement in _REWRITES:
+        text = pattern.sub(replacement, text)
     text = _MARKDOWN.sub(" ", text).translate(_PUNCTUATION)
     return "".join(c for c in text if c in "\n\t°₹" + _ZWJ + _ZWNJ or _is_readable(c))
 
@@ -119,9 +133,9 @@ def _is_readable(char: str) -> bool:
 
 
 def _speak(line: str, expand_numbers: NumberExpander) -> str:
-    line = re.sub(r"(\d)\s*([½¼¾])", r"\1 \2", line)
-    for symbol, word in _FRACTIONS.items():
-        line = line.replace(symbol, word)
+    for symbol, (alone, joined) in _FRACTIONS.items():
+        line = re.sub(rf"(?<=\d)\s*{symbol}", _MARK + joined + _MARK_END, line)
+        line = line.replace(symbol, alone)
     line = _UNIT.sub(lambda m: " " + _UNITS[m[1]], line)
     line = _NUMBER_ENDING.sub(lambda m: _MARK + _ENDINGS[m[1]] + _MARK_END, line)
     line = expand_numbers(line)
