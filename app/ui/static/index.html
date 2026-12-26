@@ -22,14 +22,51 @@
       <p id="count" class="hint">0 characters</p>
 
       <div class="row">
-        <div class="voice">
+        <div class="field">
+          <label for="engine">Engine</label>
+          <select id="engine" aria-describedby="engine-note"></select>
+        </div>
+        <div class="field">
           <label for="voice">Voice</label>
           <select id="voice"></select>
         </div>
+        <div class="field" id="mood-field" hidden>
+          <label for="mood">Mood</label>
+          <select id="mood"></select>
+        </div>
+      </div>
+      <p id="engine-note" class="hint"></p>
+
+      <div class="row">
         <button id="convert" type="submit" class="primary">Convert to Speech</button>
         <button id="cancel" type="button" hidden>Stop</button>
       </div>
     </form>
+
+    <fieldset id="sound">
+      <legend>Sound</legend>
+      <div class="sliders">
+        <div>
+          <label for="speed">Speed <output id="speed-value" for="speed"></output></label>
+          <input id="speed" type="range" min="0.5" max="2" step="0.05" value="1">
+          <div class="ends"><span>Slower</span><span>Faster</span></div>
+        </div>
+        <div>
+          <label for="pitch">Pitch <output id="pitch-value" for="pitch"></output></label>
+          <input id="pitch" type="range" min="-6" max="6" step="0.5" value="0">
+          <div class="ends"><span>Deeper</span><span>Higher</span></div>
+        </div>
+        <div>
+          <label for="tone">Tone <output id="tone-value" for="tone"></output></label>
+          <input id="tone" type="range" min="-5" max="5" step="1" value="0">
+          <div class="ends"><span>Warmer</span><span>Brighter</span></div>
+        </div>
+      </div>
+      <div class="row sound-foot">
+        <p id="sound-note" class="hint">You can change these before or after converting. The speech is not made again.</p>
+        <button id="reset" type="button">Reset sound</button>
+      </div>
+    </fieldset>
 
     <p id="error" class="error" role="alert" hidden></p>
 

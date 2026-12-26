@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from app.config import Settings
-from app.engines.base import Samples, Voice
+from app.engines.base import ModelFiles, Mood, Samples, Voice
 
 RATE = 24_000
 
@@ -20,12 +20,22 @@ def tone(seconds: float, frequency: float = 220.0, level: float = 0.3) -> Sample
 class FakeEngine:
     """Stands in for the speech model: each text becomes a tone as long as speech would be."""
 
-    name = "fake"
+    label = "Fake"
+    description = "A test engine"
     sample_rate = RATE
     voices = (Voice("A", "Voice A"), Voice("B", "Voice B"))
+    model_files: tuple[ModelFiles, ...] = ()
     is_installed = True
 
-    def __init__(self, speak: Callable[[str, int], Samples] | None = None) -> None:
+    def __init__(
+        self,
+        speak: Callable[[str, int], Samples] | None = None,
+        engine_id: str = "fake",
+        moods: tuple[Mood, ...] = (),
+    ) -> None:
+        self.id = self.name = engine_id
+        self.moods = moods
+        self.spoken_moods: list[str] = []
         self.load_count = 0
         self.loaded = False
         self.spoken: list[str] = []
@@ -36,11 +46,15 @@ class FakeEngine:
             self.load_count += 1
             self.loaded = True
 
+    def unload(self) -> None:
+        self.loaded = False
+
     def expand_numbers(self, text: str) -> str:
         return text
 
-    def synthesize(self, text: str, voice: str, seed: int) -> Samples:
+    def synthesize(self, text: str, voice: str, mood: str, seed: int) -> Samples:
         self.spoken.append(text)
+        self.spoken_moods.append(mood)
         return self._speak(text, seed)
 
 

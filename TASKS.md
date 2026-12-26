@@ -8,10 +8,14 @@
 - [x] Phase 4: long text, memory, speed and offline tests
 - [x] Phase 5: documentation, review, release 1.0.0, clean installation test
 - [x] The owner listened to the voice samples and approved the sound (2026-12-26)
+- [x] Version 1.1.0: three engines, moods, speed, pitch and tone, README for newcomers
 
 ## Open
 
-Nothing required. Optional: compare with Mozhi-TTS by ear (needs a Hugging Face account and accepting
+- [ ] The owner listens to the Svara moods and the Piper voices
+- [ ] The owner chooses a licence, and whether to make the repository public
+
+Optional: compare with Mozhi-TTS by ear (needs a Hugging Face account and accepting
 its terms).
 
 ## Blocked

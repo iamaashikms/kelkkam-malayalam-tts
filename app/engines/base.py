@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+from collections.abc import Iterable
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Protocol
 
 import numpy as np
@@ -17,7 +19,38 @@ class Voice:
     label: str
 
 
+@dataclass(frozen=True)
+class Mood:
+    id: str
+    label: str
+
+
+@dataclass(frozen=True)
+class ModelFiles:
+    """Files of one Hugging Face repository, pinned to an exact version."""
+
+    repo: str
+    revision: str
+    folder: str
+    files: tuple[str, ...]
+
+
+def are_downloaded(models: Iterable[ModelFiles], models_dir: Path) -> bool:
+    return all((models_dir / m.folder / name).is_file() for m in models for name in m.files)
+
+
 class TTSEngine(Protocol):
+    @property
+    def id(self) -> str:
+        """Short permanent name, used by the page and by the download script."""
+        ...
+
+    @property
+    def label(self) -> str: ...
+
+    @property
+    def description(self) -> str: ...
+
     @property
     def name(self) -> str:
         """Identifies the model version, so that audio from different models is never mixed."""
@@ -30,16 +63,28 @@ class TTSEngine(Protocol):
     def voices(self) -> tuple[Voice, ...]: ...
 
     @property
+    def moods(self) -> tuple[Mood, ...]:
+        """Ways of speaking, the normal one first. Empty when the engine has no choice."""
+        ...
+
+    @property
+    def model_files(self) -> tuple[ModelFiles, ...]: ...
+
+    @property
     def is_installed(self) -> bool: ...
 
     def load(self) -> None:
         """Load the model. Does nothing when it is already in memory."""
         ...
 
+    def unload(self) -> None:
+        """Free the memory of the model. Does nothing when it is not loaded."""
+        ...
+
     def expand_numbers(self, text: str) -> str:
         """Write numbers, dates and money as words."""
         ...
 
-    def synthesize(self, text: str, voice: str, seed: int) -> Samples:
+    def synthesize(self, text: str, voice: str, mood: str, seed: int) -> Samples:
         """Return mono speech for one short piece of text."""
         ...

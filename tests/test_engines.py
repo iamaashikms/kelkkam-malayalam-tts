@@ -1,0 +1,144 @@
+from __future__ import annotations
+
+from pathlib import Path
+from types import SimpleNamespace
+from typing import Any
+
+import numpy as np
+import pytest
+
+from app.core.errors import ModelLoadError, SynthesisError
+from app.engines.piper import PIPER_VOICES, PiperEngine
+from app.engines.registry import create_engines
+from app.engines.svara import SvaraEngine, to_frames, to_levels
+
+
+def test_engines_have_different_names_and_valid_choices(tmp_path: Path) -> None:
+    engines = create_engines(tmp_path)
+    for attribute in ("id", "name", "label"):
+        assert len({getattr(e, attribute) for e in engines}) == len(engines)
+    for engine in engines:
+        assert engine.voices
+        assert engine.description
+        assert engine.model_files
+
+
+def test_a_missing_engine_says_how_to_add_it(tmp_path: Path) -> None:
+    for engine in create_engines(tmp_path):
+        assert not engine.is_installed
+        engine.unload()  # harmless when nothing is loaded
+        with pytest.raises(ModelLoadError, match=r"setup\.sh"):
+            engine.load()
+
+
+def test_svara_codes_are_sorted_by_level_and_bad_frames_are_dropped() -> None:
+    offsets = np.arange(7) * 4096
+    first, second = (offsets + 1).tolist(), (offsets + np.arange(10, 17)).tolist()
+    misplaced = [5] * 7
+    frames = to_frames([*first, *misplaced, *second, 1, 2])
+    assert frames.tolist() == [[1] * 7, [10, 11, 12, 13, 14, 15, 16]]
+    assert to_levels(frames) == [[1, 10], [1, 1, 11, 14], [1, 1, 1, 1, 12, 13, 15, 16]]
+    assert len(to_frames([])) == 0
+
+
+@pytest.fixture
+def piper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PiperEngine:
+    """Piper with small stand-ins for its voices: each says one second at its own level."""
+    for name in PIPER_VOICES.files:
+        path = tmp_path / PIPER_VOICES.folder / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.touch()
+
+    def load(path: Path) -> Any:
+        level = 0.1 if "meera" in path.name else 0.2
+
+        def synthesize(text: str, config: Any) -> list[Any]:
+            if text == "broken":
+                raise RuntimeError("secret detail")
+            return [SimpleNamespace(audio_float_array=np.full(11_025, level)) for _ in text.split()]
+
+        return SimpleNamespace(synthesize=synthesize)
+
+    monkeypatch.setattr("piper_tts.PiperVoice.load", load)
+    return PiperEngine(tmp_path)
+
+
+def test_piper_uses_the_chosen_voice_and_joins_its_sentences(piper: PiperEngine) -> None:
+    audio = piper.synthesize("ഒന്ന് രണ്ട്", "arjun", "", 1)
+    assert audio.dtype == np.float32
+    assert len(audio) == piper.sample_rate
+    assert audio[0] == pytest.approx(0.2)
+    piper.unload()
+    assert piper.synthesize("ഒന്ന്", "meera", "", 1)[0] == pytest.approx(0.1), "loads again"
+
+
+def test_piper_failures_are_explained(piper: PiperEngine, monkeypatch: pytest.MonkeyPatch) -> None:
+    for text in ("broken", ""):
+        with pytest.raises(SynthesisError, match="Piper"):
+            piper.synthesize(text, "meera", "", 1)
+    piper.unload()
+
+    def fail(path: Path) -> None:
+        raise ValueError("damaged file")
+
+    monkeypatch.setattr("piper_tts.PiperVoice.load", fail)
+    with pytest.raises(ModelLoadError, match=r"setup\.sh"):
+        piper.load()
+
+
+class FakeSvaraParts:
+    """Stands in for the tokenizer, the language model and the codec of Svara."""
+
+    def __init__(self, tokens: list[int]) -> None:
+        self.tokens = tokens
+        self.texts: list[str] = []
+        self.prompts: list[list[int]] = []
+
+    def encode(self, text: str, add_special_tokens: bool) -> Any:
+        self.texts.append(text)
+        return SimpleNamespace(ids=[7, 8])
+
+    def generate_step(self, prompt: Any, model: Any, **options: Any) -> Any:
+        self.prompts.append(prompt.tolist())
+        return ((token, None) for token in self.tokens)
+
+    def decode_range(self, levels: Any, start: int, end: int, left: int, right: int) -> Any:
+        return np.full((1, (end - start) * 2048, 1), 0.1)
+
+
+def make_svara(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, tokens: list[int]
+) -> tuple[SvaraEngine, FakeSvaraParts]:
+    parts = FakeSvaraParts(tokens)
+    engine = SvaraEngine(tmp_path)
+    engine._model = engine._codec = engine._tokenizer = parts
+    monkeypatch.setattr("mlx_audio.lm.generate.generate_step", parts.generate_step)
+    return engine, parts
+
+
+FRAME = [128266 + position * 4096 for position in range(7)]
+START, END = [128261, 128257], [128258]
+
+
+def test_svara_reads_with_a_mood_and_stops_at_the_end_of_speech(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    engine, parts = make_svara(tmp_path, monkeypatch, [*START, *FRAME * 40, *END, *FRAME])
+    audio = engine.synthesize("മഴ.", "Malayalam (Male)", "sad", 1)
+    assert len(audio) == 40 * 2048, "all windows, and nothing after the end mark"
+    engine.synthesize("മഴ.", "Malayalam (Female)", "neutral", 1)
+    assert parts.texts == ["Malayalam (Male): മഴ. <sad>", "Malayalam (Female): മഴ."]
+    assert parts.prompts[0] == [128259, 128000, 7, 8, 128009, 128260]
+    engine.unload()
+    with pytest.raises(ModelLoadError):
+        engine.synthesize("മഴ.", "Malayalam (Male)", "sad", 1)
+
+
+def test_svara_failures_are_explained(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    engine, parts = make_svara(tmp_path, monkeypatch, [*START, *END])
+    with pytest.raises(SynthesisError, match="no audio"):
+        engine.synthesize("മഴ.", "Malayalam (Male)", "sad", 1)
+    parts.tokens = FRAME
+    monkeypatch.setattr(parts, "decode_range", None)
+    with pytest.raises(SynthesisError, match="failed"):
+        engine.synthesize("മഴ.", "Malayalam (Male)", "sad", 1)
