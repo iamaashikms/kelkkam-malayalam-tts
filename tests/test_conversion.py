@@ -10,7 +10,7 @@ import soundfile as sf
 
 from app.config import Settings
 from app.core.errors import ConversionCancelled, InvalidTextError, SynthesisError
-from app.services.conversion import ConversionService
+from app.services.conversion import ConversionService, Speaker
 from tests.conftest import RATE, FakeEngine, tone
 
 SENTENCE = "ഇത് ഒരു പരീക്ഷണ വാചകം ആണ്, ഭാഗം {} ഇവിടെ തീരുന്നു."
@@ -22,8 +22,8 @@ def test_long_text_is_read_completely_in_order_with_one_model_load(
 ) -> None:
     engine = FakeEngine()
     progress: list[tuple[int, int]] = []
-    result = ConversionService(engine, settings).convert(
-        LONG_TEXT, "A", tmp_path / "out.wav", lambda d, t: progress.append((d, t))
+    result = ConversionService([engine], settings).convert(
+        LONG_TEXT, Speaker(engine, "A"), tmp_path / "out.wav", lambda d, t: progress.append((d, t))
     )
     assert "".join("".join(engine.spoken).split()) == "".join(LONG_TEXT.split())
     assert engine.load_count == 1
@@ -44,22 +44,22 @@ def test_same_text_continues_after_a_failure(settings: Settings, tmp_path: Path)
         return tone(len(text) / 14)
 
     engine = FakeEngine(speak)
-    service = ConversionService(engine, settings)
+    service = ConversionService([engine], settings)
     with pytest.raises(SynthesisError):
-        service.convert(LONG_TEXT, "A", tmp_path / "out.wav")
+        service.convert(LONG_TEXT, Speaker(engine, "A"), tmp_path / "out.wav")
     finished = len(engine.spoken) - 1
     assert finished > 5
     assert not (tmp_path / "out.wav").exists()
 
     broken = False
     engine.spoken.clear()
-    service.convert(LONG_TEXT, "A", tmp_path / "out.wav")
+    service.convert(LONG_TEXT, Speaker(engine, "A"), tmp_path / "out.wav")
     assert "3-0" in engine.spoken[0], "pieces that were ready must not be generated again"
 
 
 def test_another_voice_does_not_reuse_pieces(settings: Settings, tmp_path: Path) -> None:
     engine = FakeEngine()
-    service = ConversionService(engine, settings)
+    service = ConversionService([engine], settings)
     calls = 0
 
     def stop_after_two() -> bool:
@@ -68,10 +68,12 @@ def test_another_voice_does_not_reuse_pieces(settings: Settings, tmp_path: Path)
         return calls > 2
 
     with pytest.raises(ConversionCancelled):
-        service.convert(LONG_TEXT, "A", tmp_path / "a.wav", is_cancelled=stop_after_two)
+        service.convert(
+            LONG_TEXT, Speaker(engine, "A"), tmp_path / "a.wav", is_cancelled=stop_after_two
+        )
     first = engine.spoken[0]
     engine.spoken.clear()
-    service.convert(LONG_TEXT, "B", tmp_path / "b.wav")
+    service.convert(LONG_TEXT, Speaker(engine, "B"), tmp_path / "b.wav")
     assert engine.spoken[0] == first
 
 
@@ -89,8 +91,9 @@ def test_implausible_audio_is_generated_again(
         seeds.append(seed)
         return bad if len(seeds) == 1 else tone(len(text) / 14)
 
-    ConversionService(FakeEngine(speak), settings).convert(
-        SENTENCE.format(1), "A", tmp_path / "out.wav"
+    engine = FakeEngine(speak)
+    ConversionService([engine], settings).convert(
+        SENTENCE.format(1), Speaker(engine, "A"), tmp_path / "out.wav"
     )
     assert len(set(seeds)) == 2
 
@@ -98,7 +101,7 @@ def test_implausible_audio_is_generated_again(
 def test_a_difficult_piece_is_read_in_smaller_parts(settings: Settings, tmp_path: Path) -> None:
     engine = FakeEngine(lambda text, seed: tone(len(text) / 14 if len(text) < 40 else 0.1))
     text = SENTENCE.format(1)
-    ConversionService(engine, settings).convert(text, "A", tmp_path / "out.wav")
+    ConversionService([engine], settings).convert(text, Speaker(engine, "A"), tmp_path / "out.wav")
     short = [t for t in engine.spoken if len(t) < 40]
     assert "".join("".join(short).split()) == "".join(text.split())
 
@@ -106,14 +109,43 @@ def test_a_difficult_piece_is_read_in_smaller_parts(settings: Settings, tmp_path
 def test_unreadable_text_reports_the_part(settings: Settings, tmp_path: Path) -> None:
     engine = FakeEngine(lambda text, seed: np.zeros(RATE, dtype=np.float32))
     with pytest.raises(SynthesisError, match="Part 1"):
-        ConversionService(engine, settings).convert("മലയാളം.", "A", tmp_path / "out.wav")
+        ConversionService([engine], settings).convert(
+            "മലയാളം.", Speaker(engine, "A"), tmp_path / "out.wav"
+        )
 
 
 def test_empty_text_never_loads_the_model(settings: Settings, tmp_path: Path) -> None:
     engine = FakeEngine()
     with pytest.raises(InvalidTextError):
-        ConversionService(engine, settings).convert("  ", "A", tmp_path / "out.wav")
+        ConversionService([engine], settings).convert(
+            "  ", Speaker(engine, "A"), tmp_path / "out.wav"
+        )
     assert engine.load_count == 0
+
+
+def test_moods_reach_the_engine_and_do_not_share_pieces(settings: Settings, tmp_path: Path) -> None:
+    engine = FakeEngine()
+    service = ConversionService([engine], settings)
+    checks = iter([False, True])
+    with pytest.raises(ConversionCancelled):
+        service.convert(
+            LONG_TEXT, Speaker(engine, "A", "sad"), tmp_path / "a.wav",
+            is_cancelled=lambda: next(checks),
+        )  # fmt: skip
+    first = engine.spoken[0]
+    service.convert(LONG_TEXT, Speaker(engine, "A", "happy"), tmp_path / "b.wav")
+    assert engine.spoken[1] == first
+    assert engine.spoken_moods[:2] == ["sad", "happy"]
+
+
+def test_only_the_chosen_engine_stays_in_memory(settings: Settings, tmp_path: Path) -> None:
+    first, second = FakeEngine(engine_id="first"), FakeEngine(engine_id="second")
+    service = ConversionService([first, second], settings)
+    service.convert("മലയാളം.", Speaker(first, "A"), tmp_path / "a.wav")
+    assert (first.loaded, second.loaded) == (True, False)
+    service.convert("മലയാളം.", Speaker(second, "A"), tmp_path / "b.wav")
+    assert (first.loaded, second.loaded) == (False, True)
+    assert second.spoken == ["മലയാളം."]
 
 
 def test_only_old_files_are_removed(settings: Settings) -> None:
@@ -125,7 +157,7 @@ def test_only_old_files_are_removed(settings: Settings) -> None:
     past = time.time() - 8 * 86_400
     for path in (old, settings.work_dir / "old"):
         os.utime(path, (past, past))
-    ConversionService(FakeEngine(), settings).remove_old_files()
+    ConversionService([FakeEngine()], settings).remove_old_files()
     assert new.exists()
     assert not old.exists()
     assert not (settings.work_dir / "old").exists()

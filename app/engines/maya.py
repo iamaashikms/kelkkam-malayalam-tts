@@ -5,27 +5,20 @@ MLX ties work to the thread that created it: load() and synthesize() must run on
 
 from __future__ import annotations
 
+import gc
 import logging
 import os
 import time
-from dataclasses import dataclass
 from pathlib import Path
 from typing import Any
 
 import numpy as np
 
 from app.core.errors import ModelLoadError, SynthesisError
-from app.engines.base import Samples, Voice
+from app.engines.base import ModelFiles, Mood, Samples, Voice, are_downloaded
+from app.engines.numbers import expand_malayalam_numbers
 
 logger = logging.getLogger(__name__)
-
-
-@dataclass(frozen=True)
-class ModelFiles:
-    repo: str
-    revision: str
-    folder: str
-    files: tuple[str, ...]
 
 
 SPEECH_MODEL = ModelFiles(
@@ -51,7 +44,6 @@ AUDIO_CODEC = ModelFiles(
     folder="mimi-codec",
     files=("tokenizer-e351c8d8-checkpoint125.safetensors", "README.md"),
 )
-MODEL_FILES = (SPEECH_MODEL, AUDIO_CODEC)
 
 # The voices with Malayalam in their training data; the other ten speak it with an accent.
 # Clearest first, as measured in docs/ENGINE_COMPARISON.md. The first one is the default.
@@ -73,9 +65,14 @@ _LANGUAGE = "ml"
 
 
 class MayaEngine:
+    id = "maya"
+    label = "Maya 2"
+    description = "The most natural speech, with ten voices."
     name = f"maya2-8bit-{SPEECH_MODEL.revision[:8]}"
     sample_rate = 24_000
     voices = VOICES
+    moods: tuple[Mood, ...] = ()
+    model_files = (SPEECH_MODEL, AUDIO_CODEC)
 
     def __init__(self, models_dir: Path) -> None:
         self._models_dir = models_dir
@@ -83,9 +80,7 @@ class MayaEngine:
 
     @property
     def is_installed(self) -> bool:
-        return all(
-            (self._models_dir / m.folder / name).is_file() for m in MODEL_FILES for name in m.files
-        )
+        return are_downloaded(self.model_files, self._models_dir)
 
     def load(self) -> None:
         if self._model is not None:
@@ -121,12 +116,19 @@ class MayaEngine:
         self._model = model
         logger.info("Speech model loaded in %.1f s", time.perf_counter() - started)
 
+    def unload(self) -> None:
+        if self._model is None:
+            return
+        import mlx.core as mx
+
+        self._model = None
+        gc.collect()
+        mx.clear_cache()
+
     def expand_numbers(self, text: str) -> str:
-        from mlx_audio.tts.models.maya2.normalization import normalise_text
+        return expand_malayalam_numbers(text)
 
-        return str(normalise_text(text, _LANGUAGE))
-
-    def synthesize(self, text: str, voice: str, seed: int) -> Samples:
+    def synthesize(self, text: str, voice: str, mood: str, seed: int) -> Samples:
         self.load()
         import mlx.core as mx
 

@@ -12,7 +12,7 @@ from enum import StrEnum
 from pathlib import Path
 
 from app.core.errors import ConversionCancelled, TTSError
-from app.services.conversion import ConversionService
+from app.services.conversion import ConversionService, Speaker
 
 logger = logging.getLogger(__name__)
 
@@ -51,11 +51,11 @@ class JobManager:
         # two conversions at once would only slow each other down.
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tts")
 
-    def submit(self, text: str, voice: str) -> Job:
+    def submit(self, text: str, speaker: Speaker) -> Job:
         self._service.check(text)
         job = Job(id=uuid.uuid4().hex)
         self._jobs[job.id] = job
-        self._worker.submit(self._run, job, text, voice)
+        self._worker.submit(self._run, job, text, speaker)
         return job
 
     def get(self, job_id: str) -> Job | None:
@@ -71,7 +71,7 @@ class JobManager:
             job.cancel.set()
         self._worker.shutdown(wait=True, cancel_futures=True)
 
-    def _run(self, job: Job, text: str, voice: str) -> None:
+    def _run(self, job: Job, text: str, speaker: Speaker) -> None:
         if job.cancel.is_set():
             job.status = JobStatus.CANCELLED
             return
@@ -88,7 +88,7 @@ class JobManager:
 
         try:
             result = self._service.convert(
-                text, voice, self._output_dir / f"{job.id}.wav", on_progress, job.cancel.is_set
+                text, speaker, self._output_dir / f"{job.id}.wav", on_progress, job.cancel.is_set
             )
             job.wav, job.duration, job.status = result.wav, result.duration, JobStatus.DONE
         except ConversionCancelled:
