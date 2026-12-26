@@ -18,6 +18,11 @@ class Voice:
     id: str
     label: str
 
+    @property
+    def short_label(self) -> str:
+        """The label without its explanation: "Meera – woman, clear reader" becomes "Meera"."""
+        return self.label.split(" – ")[0]
+
 
 @dataclass(frozen=True)
 class Mood:

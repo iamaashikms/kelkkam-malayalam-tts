@@ -4,23 +4,21 @@ from __future__ import annotations
 
 import json
 import logging
-import re
-import uuid
 from dataclasses import asdict, dataclass
-from datetime import datetime
 from pathlib import Path
 
-from app.audio.export import delete_audio
+from app.audio.export import MEDIA_TYPES, delete_audio
+from app.services.naming import clean_name
 
 logger = logging.getLogger(__name__)
 
-_ID = re.compile(r"[A-Za-z0-9_-]+")
+_MAX_ID_BYTES = 200
 _PREVIEW_CHARS = 160
 
 
 @dataclass(frozen=True)
 class Recording:
-    id: str
+    id: str  # also its name, and the name of its files
     text: str
     words: int
     engine: str
@@ -28,6 +26,7 @@ class Recording:
     mood: str
     duration: float
     seconds_taken: float
+    created: float = 0.0  # missing in recordings made before version 1.3
 
 
 def count_words(text: str) -> int:
@@ -43,11 +42,13 @@ class Library:
     def __init__(self, folder: Path) -> None:
         self._folder = folder
 
-    @staticmethod
-    def new_id(engine: str, voice: str) -> str:
-        """A file name that sorts by time and can be recognised in Finder."""
-        speaker = re.sub(r"[^A-Za-z0-9]+", "-", f"{engine}-{voice}").strip("-")
-        return f"{datetime.now():%Y-%m-%d_%H-%M-%S}_{speaker}_{uuid.uuid4().hex[:6]}"
+    def free_id(self, name: str) -> str:
+        """The name itself, or with _2, _3 … when it is taken: nothing is ever overwritten."""
+        candidate, number = name, 1
+        while self.wav(candidate).exists() or self._description(candidate).exists():
+            number += 1
+            candidate = f"{name}_{number}"
+        return candidate
 
     def wav(self, recording_id: str) -> Path:
         return self._folder / f"{recording_id}.wav"
@@ -59,7 +60,10 @@ class Library:
 
     def get(self, recording_id: str) -> Recording | None:
         # The id comes from a web address: never let it point outside the folder.
-        if not _ID.fullmatch(recording_id) or not self.wav(recording_id).is_file():
+        is_safe = recording_id and clean_name(recording_id) == recording_id
+        if not is_safe or len(recording_id.encode()) > _MAX_ID_BYTES:
+            return None
+        if not self.wav(recording_id).is_file():
             return None
         try:
             fields = json.loads(self._description(recording_id).read_text(encoding="utf-8"))
@@ -70,16 +74,17 @@ class Library:
 
     def all(self) -> list[Recording]:
         """Newest first."""
-        ids = sorted((path.stem for path in self._folder.glob("*.json")), reverse=True)
-        return [recording for i in ids if (recording := self.get(i)) is not None]
+        found = [self.get(path.stem) for path in self._folder.glob("*.json")]
+        return sorted(filter(None, found), key=lambda r: (r.created, r.id), reverse=True)
 
     def delete(self, recording_id: str) -> None:
         self._description(recording_id).unlink(missing_ok=True)
         delete_audio(self.wav(recording_id))
 
     def clear(self) -> None:
-        for path in [*self._folder.glob("*.json"), *self._folder.glob("*.wav")]:
-            self.delete(path.stem)
+        for path in list(self._folder.glob("*")):
+            if path.suffix[1:] in {"json", *MEDIA_TYPES}:
+                self.delete(path.stem)
 
     def _description(self, recording_id: str) -> Path:
         return self._folder / f"{recording_id}.json"

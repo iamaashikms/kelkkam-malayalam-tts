@@ -21,6 +21,11 @@
         aria-describedby="count error"></textarea>
       <p id="count" class="hint"></p>
 
+      <label for="name">Name <span class="optional">(optional)</span></label>
+      <input id="name" type="text" maxlength="50" autocomplete="off" spellcheck="false"
+        aria-describedby="name-note">
+      <p id="name-note" class="hint">The audio file gets this name. Leave it empty to use the first two words of the text and the voice.</p>
+
       <div class="row">
         <div class="field">
           <label for="engine">Engine</label>

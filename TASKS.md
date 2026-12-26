@@ -10,6 +10,7 @@
 - [x] The owner listened to the voice samples and approved the sound (2026-12-26)
 - [x] Version 1.1.0: three engines, moods, speed, pitch and tone, README for newcomers
 - [x] Version 1.2.0: quiet joins, generated audio list, spectrum, word count and timing
+- [x] Version 1.3.0: names for generated audio
 
 ## Open
 
