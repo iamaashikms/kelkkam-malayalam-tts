@@ -1,0 +1,154 @@
+"""Maya 2 Native on Apple Silicon, through mlx-audio.
+
+MLX ties work to the thread that created it: load() and synthesize() must run on one thread.
+"""
+
+from __future__ import annotations
+
+import logging
+import os
+import time
+from dataclasses import dataclass
+from pathlib import Path
+from typing import Any
+
+import numpy as np
+
+from app.core.errors import ModelLoadError, SynthesisError
+from app.engines.base import Samples, Voice
+
+logger = logging.getLogger(__name__)
+
+
+@dataclass(frozen=True)
+class ModelFiles:
+    repo: str
+    revision: str
+    folder: str
+    files: tuple[str, ...]
+
+
+SPEECH_MODEL = ModelFiles(
+    repo="aruntemme/maya2-native-mlx-8bit",
+    revision="ee18411e5f4f69dcd526b66d2b18dbb8e2f21c8e",
+    folder="maya2-native-8bit",
+    files=(
+        "model.safetensors",
+        "model.safetensors.index.json",
+        "config.json",
+        "backbone/config.json",
+        "backbone/generation_config.json",
+        "backbone/tokenizer.json",
+        "backbone/tokenizer_config.json",
+        "voices/voices.json",
+        "LICENSE",
+        "README.md",
+    ),
+)
+AUDIO_CODEC = ModelFiles(
+    repo="kyutai/moshiko-pytorch-bf16",
+    revision="2bfc9ae6e89079a5cc7ed2a68436010d91a3d289",
+    folder="mimi-codec",
+    files=("tokenizer-e351c8d8-checkpoint125.safetensors", "README.md"),
+)
+MODEL_FILES = (SPEECH_MODEL, AUDIO_CODEC)
+
+# The voices with Malayalam in their training data; the other ten speak it with an accent.
+# Clearest first, as measured in docs/ENGINE_COMPARISON.md. The first one is the default.
+VOICES = (
+    Voice("Jahnavi", "Jahnavi – woman, warm and friendly"),
+    Voice("Anirban", "Anirban – man, steady narrator"),
+    Voice("Vasant", "Vasant – older man, steady narrator"),
+    Voice("Charvi", "Charvi – young woman, energetic"),
+    Voice("Siddhant", "Siddhant – man, clear and professional"),
+    Voice("Malini", "Malini – older woman, steady narrator"),
+    Voice("Nakul", "Nakul – young man, bright"),
+    Voice("Vaidehi", "Vaidehi – woman, calm and gentle"),
+    Voice("Ahana", "Ahana – young woman, bright"),
+    Voice("Satvik", "Satvik – young man, warm and friendly"),
+)
+
+_FRAMES_PER_SECOND = 12.5
+_LANGUAGE = "ml"
+
+
+class MayaEngine:
+    name = f"maya2-8bit-{SPEECH_MODEL.revision[:8]}"
+    sample_rate = 24_000
+    voices = VOICES
+
+    def __init__(self, models_dir: Path) -> None:
+        self._models_dir = models_dir
+        self._model: Any = None
+
+    @property
+    def is_installed(self) -> bool:
+        return all(
+            (self._models_dir / m.folder / name).is_file() for m in MODEL_FILES for name in m.files
+        )
+
+    def load(self) -> None:
+        if self._model is not None:
+            return
+        if not self.is_installed:
+            raise ModelLoadError(
+                "The speech model is not installed yet. Run ./scripts/setup.sh to download it."
+            )
+        # Everything is on disk. Make sure no library tries to look online.
+        os.environ["HF_HUB_OFFLINE"] = "1"
+        os.environ["TRANSFORMERS_OFFLINE"] = "1"
+        started = time.perf_counter()
+        try:
+            from mlx_audio.codec.models.mimi import Mimi
+            from mlx_audio.codec.models.mimi.mimi import mimi_202407
+            from mlx_audio.tts.utils import load
+
+            model = load(self._models_dir / SPEECH_MODEL.folder)
+            codec = Mimi(mimi_202407(32))
+            codec.load_pytorch_weights(
+                str(self._models_dir / AUDIO_CODEC.folder / AUDIO_CODEC.files[0]), strict=True
+            )
+            codec.eval()
+            # Private attribute: the public path can only fetch the codec from the Hugging Face
+            # cache. This is why pyproject.toml pins mlx-audio exactly.
+            model._codec = codec
+        except Exception as error:
+            logger.exception("Could not load the speech model")
+            raise ModelLoadError(
+                "The speech model could not be loaded. Close other large apps and try again. "
+                "If it keeps failing, run ./scripts/setup.sh to repair the download."
+            ) from error
+        self._model = model
+        logger.info("Speech model loaded in %.1f s", time.perf_counter() - started)
+
+    def expand_numbers(self, text: str) -> str:
+        from mlx_audio.tts.models.maya2.normalization import normalise_text
+
+        return str(normalise_text(text, _LANGUAGE))
+
+    def synthesize(self, text: str, voice: str, seed: int) -> Samples:
+        self.load()
+        import mlx.core as mx
+
+        mx.random.seed(seed)
+        # Slow Malayalam speech is about 8 characters a second; past double that time it is stuck.
+        max_seconds = 5 + len(text) / 4
+        try:
+            parts = [
+                np.array(result.audio, dtype=np.float32)
+                for result in self._model.generate(
+                    text,
+                    voice=voice,
+                    lang_code=_LANGUAGE,
+                    normalize=False,
+                    max_tokens=int(max_seconds * _FRAMES_PER_SECOND),
+                )
+            ]
+        except Exception as error:
+            logger.exception("Speech generation failed")
+            raise SynthesisError("The speech model failed while reading the text.") from error
+        finally:
+            mx.clear_cache()
+        if not parts:
+            raise SynthesisError("The speech model returned no audio.")
+        return np.concatenate(parts)

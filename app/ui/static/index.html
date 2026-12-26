@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Malayalam Text to Speech</title>
+  <link rel="icon" href="icon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Malayalam Text to Speech</h1>
+      <p>Everything runs on this Mac. Your text never leaves it.</p>
+    </header>
+
+    <form id="form">
+      <label for="text">Text</label>
+      <textarea id="text" lang="ml" rows="9" spellcheck="false" autofocus
+        placeholder="മലയാളം വാചകം ഇവിടെ ടൈപ്പ് ചെയ്യുകയോ പേസ്റ്റ് ചെയ്യുകയോ ചെയ്യുക…"
+        aria-describedby="count error"></textarea>
+      <p id="count" class="hint">0 characters</p>
+
+      <div class="row">
+        <div class="voice">
+          <label for="voice">Voice</label>
+          <select id="voice"></select>
+        </div>
+        <button id="convert" type="submit" class="primary">Convert to Speech</button>
+        <button id="cancel" type="button" hidden>Stop</button>
+      </div>
+    </form>
+
+    <p id="error" class="error" role="alert" hidden></p>
+
+    <section id="progress" hidden>
+      <p id="status" role="status"></p>
+      <progress id="bar" max="1" aria-labelledby="status"></progress>
+    </section>
+
+    <section id="result" aria-label="Finished audio" hidden>
+      <audio id="player" controls preload="metadata"></audio>
+      <div id="downloads" class="row"></div>
+    </section>
+  </main>
+  <script src="app.js" type="module"></script>
+</body>
+</html>
