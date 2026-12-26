@@ -49,8 +49,8 @@ With eight sentences each, small differences between voices mean little.
 ## What these numbers do not show
 
 They measure whether the right words are spoken, not how natural or pleasant the voice sounds. The
-recogniser cannot judge that, and no Malayalam speaker has scored it yet. If you prefer another
-engine by ear, it can be added behind the `TTSEngine` interface.
+recogniser cannot judge that. The owner approved the samples by ear on 2026-12-26, without scoring
+each voice. If you prefer another engine by ear, it can be added behind the `TTSEngine` interface.
 
 ## Why the 8-bit version
 
