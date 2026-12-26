@@ -78,6 +78,23 @@ cd ~/malayalam-tts && ./scripts/setup.sh svara
 
 To stop the app, close the Terminal window.
 
+### Start it from VS Code or a terminal
+
+In VS Code, choose **File > Open Folder** and open `malayalam-tts`. Then choose **Terminal > New Terminal**
+and run:
+
+```bash
+./start.sh
+```
+
+The app opens in your browser. If the terminal is in another folder, go to the app's folder first, for
+example with `cd ~/malayalam-tts`.
+
+- **To stop it**, click in the terminal and press **Control-C**.
+- **To restart it**, for example after an update, stop it and run `./start.sh` again.
+- If it says the app is already running, it was started somewhere else: it only opens the page.
+- `./start.sh --no-browser` starts it without opening the page, which is at <http://127.0.0.1:4740>.
+
 **Stop** keeps the finished parts for 7 days: converting the same text with the same voice continues
 from there.
 
@@ -144,9 +161,9 @@ cd ~/malayalam-tts && git pull && ./scripts/setup.sh
 | An engine says "(not installed)" | Run `./scripts/setup.sh` for Piper, or `./scripts/setup.sh svara` for Svara, then restart the app |
 | "could not be loaded" | Close other large apps. If it keeps failing, run the setup again to repair the files |
 | Only WAV, and the sound controls are grey | Install FFmpeg with `brew install ffmpeg`, then restart the app |
-| "Port 4740 is used by another app" | Start with another port: `MTTS_PORT=4750 .venv/bin/python -m app` |
+| "Port 4740 is used by another app" | Start with another port: `MTTS_PORT=4750 ./start.sh` |
 | macOS refuses to open the `.command` file | Open System Settings > Privacy & Security, scroll down and click **Open Anyway** |
-| "Part N could not be read aloud correctly" | Check that part for unusual symbols, then press Convert again; finished parts are reused |
+| "This part could not be read aloud correctly" | Check that part for unusual symbols, then press Convert again; finished parts are reused |
 | Conversion is slow | Connect the charger, turn off Low Power Mode, or use Piper |
 
 To remove the app, delete its folder. Everything it downloaded is inside; only Homebrew, Python and
