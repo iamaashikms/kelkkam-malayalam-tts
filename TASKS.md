@@ -7,11 +7,12 @@
 - [x] Phase 3: page, progress, errors, playback, downloads
 - [x] Phase 4: long text, memory, speed and offline tests
 - [x] Phase 5: documentation, review, release 1.0.0, clean installation test
+- [x] The owner listened to the voice samples and approved the sound (2026-12-26)
 
 ## Open
 
-- [ ] A Malayalam speaker listens to all ten voices and picks favourites
-- [ ] Compare with Mozhi-TTS by ear (needs a Hugging Face account and accepting its terms)
+Nothing required. Optional: compare with Mozhi-TTS by ear (needs a Hugging Face account and accepting
+its terms).
 
 ## Blocked
 
