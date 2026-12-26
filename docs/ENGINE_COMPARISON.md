@@ -49,9 +49,10 @@ With eight sentences each, small differences between voices mean little.
 
 | Speed and memory of Maya 2 | |
 |---|---|
-| Speed | 1.57x faster than real time, on battery in Low Power Mode |
-| Speed while the Mac was busy with other work | 0.92x |
-| Model memory, peak | 3.9 GB; it did not grow during a long conversion |
+| Speed until version 1.3 | 1.57x real time on battery in Low Power Mode, 1.94x plugged in |
+| Speed since version 1.4, plugged in | 9.4x (166 s of speech), 8.0 to 8.4x (105 s), 5.0x (43 s), 2.0x (one part) |
+| Speed while the Mac was busy with other work, version 1.0 | 0.92x |
+| Model memory, peak | 4.8 GB (3.9 GB until version 1.3); it did not grow during a long conversion |
 | Load time | 5 to 11 s, once per start |
 
 Svara makes speech at 0.74x real time (slower than it plays) with a 5.2 GB peak.

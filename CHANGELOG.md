@@ -1,5 +1,11 @@
 # Changelog
 
+## 1.4.0 - 2026-12-26
+
+- Maya 2 is 4 to 5 times faster for texts longer than about a minute of speech: it reads up to 12 parts
+  at once. The voice model and its settings are unchanged. A text of a single part takes as long as before
+- The time left no longer counts parts that were kept from an earlier, stopped conversion
+
 ## 1.3.0 - 2026-12-26
 
 - Name box: the audio file, the list and the downloads use the name you give. Without one, the name is the

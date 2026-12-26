@@ -7,7 +7,7 @@ import numpy as np
 import pytest
 
 from app.config import Settings
-from app.engines.base import ModelFiles, Mood, Samples, Voice
+from app.engines.base import ModelFiles, Mood, OneAtATime, Samples, Voice
 
 RATE = 24_000
 
@@ -17,7 +17,7 @@ def tone(seconds: float, frequency: float = 220.0, level: float = 0.3) -> Sample
     return (level * np.sin(2 * np.pi * frequency * t)).astype(np.float32)
 
 
-class FakeEngine:
+class FakeEngine(OneAtATime):
     """Stands in for the speech model: each text becomes a tone as long as speech would be."""
 
     label = "Fake"

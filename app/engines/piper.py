@@ -9,7 +9,7 @@ from typing import Any
 import numpy as np
 
 from app.core.errors import ModelLoadError, SynthesisError
-from app.engines.base import ModelFiles, Mood, Samples, Voice, are_downloaded
+from app.engines.base import ModelFiles, Mood, OneAtATime, Samples, Voice, are_downloaded
 from app.engines.numbers import expand_malayalam_numbers
 
 logger = logging.getLogger(__name__)
@@ -33,7 +33,7 @@ PIPER_VOICES = ModelFiles(
 _SENTENCE_SILENCE = 0.35
 
 
-class PiperEngine:
+class PiperEngine(OneAtATime):
     id = "piper"
     label = "Piper"
     description = "Very fast and light. Good for drafts and older Macs; sounds plainer."

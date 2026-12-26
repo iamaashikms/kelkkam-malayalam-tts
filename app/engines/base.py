@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from collections.abc import Iterable
+from collections.abc import Iterable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Protocol
@@ -90,6 +90,21 @@ class TTSEngine(Protocol):
         """Write numbers, dates and money as words."""
         ...
 
-    def synthesize(self, text: str, voice: str, mood: str, seed: int) -> Samples:
-        """Return mono speech for one short piece of text."""
+    def synthesize_many(
+        self, texts: Sequence[str], voice: str, mood: str, seed: int
+    ) -> Iterator[tuple[int, Samples]]:
+        """Yield (position in ``texts``, mono speech) for short texts, in any order."""
         ...
+
+
+class OneAtATime:
+    """For engines that read one text at a time."""
+
+    def synthesize(self, text: str, voice: str, mood: str, seed: int) -> Samples:
+        raise NotImplementedError
+
+    def synthesize_many(
+        self, texts: Sequence[str], voice: str, mood: str, seed: int
+    ) -> Iterator[tuple[int, Samples]]:
+        for index, text in enumerate(texts):
+            yield index, self.synthesize(text, voice, mood, seed)
