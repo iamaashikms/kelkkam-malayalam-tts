@@ -17,18 +17,41 @@ logger = logging.getLogger(__name__)
 VOICES = (
     Voice("meera", "Meera – woman, clear reader"),
     Voice("arjun", "Arjun – man, clear reader"),
+    Voice("revathi", "Revathi – woman, low voice, less clear"),
+    Voice("bhavani", "Bhavani – woman, low voice, less clear"),
+    Voice("lakshmi", "Lakshmi – woman, medium voice, less clear"),
+    Voice("parvathy", "Parvathy – woman, medium voice, less clear"),
+    Voice("anjali", "Anjali – woman, higher voice, less clear"),
+    Voice("nandini", "Nandini – woman, higher voice, less clear"),
 )
+# The names are ours. These six are volunteers with a number in one model of 38 speakers.
+_SPEAKER_NUMBERS = {
+    "revathi": 5,
+    "bhavani": 19,
+    "lakshmi": 13,
+    "parvathy": 16,
+    "anjali": 10,
+    "nandini": 11,
+}
+_SHARED_MODEL = "google"
 
 
-def _model_path(voice: str) -> str:
-    return f"ml/ml_IN/{voice}/medium/ml_IN-{voice}-medium.onnx"
+def _model_name(voice: str) -> str:
+    return _SHARED_MODEL if voice in _SPEAKER_NUMBERS else voice
+
+
+_MODEL_NAMES = tuple(dict.fromkeys(_model_name(voice.id) for voice in VOICES))
+
+
+def _model_path(name: str) -> str:
+    return f"ml/ml_IN/{name}/medium/ml_IN-{name}-medium.onnx"
 
 
 PIPER_VOICES = ModelFiles(
     repo="rhasspy/piper-voices",
     revision="6992629d6fdfcf57cbf19cae34e747a532a390f6",
     folder="piper",
-    files=tuple(_model_path(v.id) + suffix for v in VOICES for suffix in ("", ".json")),
+    files=tuple(_model_path(name) + suffix for name in _MODEL_NAMES for suffix in ("", ".json")),
 )
 _SENTENCE_SILENCE = 0.35
 
@@ -60,7 +83,9 @@ class PiperEngine(OneAtATime):
             from piper_tts import PiperVoice
 
             folder = self._models_dir / PIPER_VOICES.folder
-            self._loaded = {v.id: PiperVoice.load(folder / _model_path(v.id)) for v in VOICES}
+            self._loaded = {
+                name: PiperVoice.load(folder / _model_path(name)) for name in _MODEL_NAMES
+            }
         except Exception as error:
             logger.exception("Could not load Piper")
             raise ModelLoadError(
@@ -78,11 +103,13 @@ class PiperEngine(OneAtATime):
         self.load()
         from piper_tts import SynthesisConfig
 
-        config = SynthesisConfig(sentence_silence=_SENTENCE_SILENCE)
+        config = SynthesisConfig(
+            speaker_id=_SPEAKER_NUMBERS.get(voice), sentence_silence=_SENTENCE_SILENCE
+        )
         try:
             parts = [
                 np.asarray(chunk.audio_float_array, dtype=np.float32)
-                for chunk in self._loaded[voice].synthesize(text, config)
+                for chunk in self._loaded[_model_name(voice)].synthesize(text, config)
             ]
         except Exception as error:
             logger.exception("Speech generation failed")

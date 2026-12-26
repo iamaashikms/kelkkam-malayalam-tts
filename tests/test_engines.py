@@ -52,6 +52,9 @@ def test_svara_codes_are_sorted_by_level_and_bad_frames_are_dropped() -> None:
     assert len(to_frames([])) == 0
 
 
+LEVELS = {"meera": 0.1, "arjun": 0.2, "google": 0.3}
+
+
 @pytest.fixture
 def piper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PiperEngine:
     """Piper with small stand-ins for its voices: each says one second at its own level."""
@@ -61,12 +64,13 @@ def piper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PiperEngine:
         path.touch()
 
     def load(path: Path) -> Any:
-        level = 0.1 if "meera" in path.name else 0.2
+        level = next(x for name, x in LEVELS.items() if name in path.name)
 
         def synthesize(text: str, config: Any) -> list[Any]:
             if text == "broken":
                 raise RuntimeError("secret detail")
-            return [SimpleNamespace(audio_float_array=np.full(11_025, level)) for _ in text.split()]
+            own = level + (config.speaker_id or 0) / 100
+            return [SimpleNamespace(audio_float_array=np.full(11_025, own)) for _ in text.split()]
 
         return SimpleNamespace(synthesize=synthesize)
 
@@ -81,6 +85,13 @@ def test_piper_uses_the_chosen_voice_and_joins_its_sentences(piper: PiperEngine)
     assert audio[0] == pytest.approx(0.2)
     piper.unload()
     assert piper.synthesize("ഒന്ന്", "meera", "", 1)[0] == pytest.approx(0.1), "loads again"
+
+
+def test_piper_voices_all_sound_different(piper: PiperEngine) -> None:
+    levels = {v.id: float(piper.synthesize("ഒന്ന്", v.id, "", 1)[0]) for v in piper.voices}
+    assert len({round(level, 3) for level in levels.values()}) == len(piper.voices)
+    assert levels["revathi"] == pytest.approx(0.35), "speaker 5 of the shared model"
+    assert len(piper.model_files[0].files) == 6, "the shared model is downloaded once"
 
 
 def test_piper_failures_are_explained(piper: PiperEngine, monkeypatch: pytest.MonkeyPatch) -> None:
