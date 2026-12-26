@@ -100,9 +100,10 @@ time it took. To compare voices, keep the same text, choose another voice and co
 |---|---|---|---|---|
 | **Maya 2** (normal choice) | Finished narration; the most natural | 10 | 10 minutes of speech in 1 to 2 minutes | about 5 GB |
 | **Svara** | Stories that need a mood: happy, sad, fearful, angry, surprised or disgusted | 2 | 10 minutes of speech in about 14 minutes | about 5 GB |
-| **Piper** | Quick drafts and slower Macs; sounds plainer | 2 | 10 minutes of speech in about 10 seconds | under 1 GB |
+| **Piper** | Quick drafts and slower Macs; sounds plainer. Meera and Arjun are clear; the other six women are less clear | 8 | 10 minutes of speech in about 10 seconds | under 1 GB |
 
-All three were understood well by a speech recogniser: 2 to 5% of letters differed. The mood applies
+All three were understood well by a speech recogniser: 2 to 5% of letters differed. Piper's six extra
+women are the exception, with 10 to 11%: listen to the result before you use it. The mood applies
 to the whole text. For a story that changes mood, convert each part separately.
 
 Changing the engine frees the memory of the previous one, so the next conversion starts a few
@@ -228,6 +229,7 @@ This app stands on the work of these projects. Thank you to everyone who made th
 | [Orpheus](https://huggingface.co/canopylabs/3b-hi-ft-research_release) and [Llama 3.2](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) | Canopy Labs; Meta | The models Svara was built from | Apache-2.0; [Llama 3.2 licence](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/blob/main/LICENSE.txt) |
 | [SNAC codec](https://github.com/hubertsiuzdak/snac) | Hubert Siuzdak | Turns Svara's codes into sound | MIT |
 | [Piper voices](https://huggingface.co/rhasspy/piper-voices/tree/main/ml/ml_IN) Meera and Arjun | Rhasspy and contributors, from the [Indic TTS Malayalam recordings](https://www.kaggle.com/code/mpwolke/indic-tts-malayalam-speech-corpus) | Fast engine | Collection: MIT. Recordings: see their page |
+| [Piper voice "google"](https://huggingface.co/rhasspy/piper-voices/tree/main/ml/ml_IN/google/medium): Revathi, Bhavani, Lakshmi, Parvathy, Anjali and Nandini. The names are ours | Rhasspy and contributors, from [Google's crowd-sourced Malayalam recordings](https://openslr.org/63/) | Fast engine | Recordings: CC-BY-SA-4.0 |
 
 ### Software
 
