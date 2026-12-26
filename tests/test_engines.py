@@ -8,9 +8,11 @@ import numpy as np
 import pytest
 
 from app.core.errors import ModelLoadError, SynthesisError
+from app.engines.maya import drop_false_start
 from app.engines.piper import PIPER_VOICES, PiperEngine
 from app.engines.registry import create_engines
 from app.engines.svara import SvaraEngine, to_frames, to_levels
+from tests.conftest import RATE, tone
 
 
 def test_engines_have_different_names_and_valid_choices(tmp_path: Path) -> None:
@@ -29,6 +31,15 @@ def test_a_missing_engine_says_how_to_add_it(tmp_path: Path) -> None:
         engine.unload()  # harmless when nothing is loaded
         with pytest.raises(ModelLoadError, match=r"setup\.sh"):
             engine.load()
+
+
+def test_maya_false_starts_are_removed_but_speech_is_not() -> None:
+    step = RATE * 80 // 1000
+    speech, silence, noise = tone(1), np.zeros(2 * step, np.float32), tone(0.08, 500, 0.015)
+    false_start = np.concatenate([speech, silence, noise])
+    assert len(drop_false_start(false_start, RATE)) == len(false_start) - step
+    for complete in (speech, np.concatenate([silence, speech]), noise):
+        assert drop_false_start(complete, RATE) is complete
 
 
 def test_svara_codes_are_sorted_by_level_and_bad_frames_are_dropped() -> None:

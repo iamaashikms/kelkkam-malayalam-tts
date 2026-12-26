@@ -9,10 +9,10 @@ import uuid
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass, field
 from enum import StrEnum
-from pathlib import Path
 
 from app.core.errors import ConversionCancelled, TTSError
 from app.services.conversion import ConversionService, Speaker
+from app.services.library import Library, Recording, count_words, preview
 
 logger = logging.getLogger(__name__)
 
@@ -36,16 +36,15 @@ class Job:
     done: int = 0
     total: int = 0
     seconds_left: float | None = None
-    duration: float | None = None
     error: str | None = None
-    wav: Path | None = None
+    recording: Recording | None = None
     cancel: threading.Event = field(default_factory=threading.Event)
 
 
 class JobManager:
-    def __init__(self, service: ConversionService, output_dir: Path) -> None:
+    def __init__(self, service: ConversionService, library: Library) -> None:
         self._service = service
-        self._output_dir = output_dir
+        self._library = library
         self._jobs: dict[str, Job] = {}
         # One worker, for two reasons: MLX models must stay on the thread that loaded them, and
         # two conversions at once would only slow each other down.
@@ -66,17 +65,29 @@ class JobManager:
         if job.status is JobStatus.QUEUED:
             job.status = JobStatus.CANCELLED
 
+    def clear(self) -> None:
+        """Stop all conversions, delete all audio and free the memory of the engines."""
+        for job in list(self._jobs.values()):
+            self.cancel(job)
+        self._jobs.clear()
+        self._library.clear()
+        # The rest waits for the piece being read. Models may only be touched on the worker thread.
+        self._worker.submit(self._service.forget_everything)
+
     def close(self) -> None:
         for job in list(self._jobs.values()):
             job.cancel.set()
-        self._worker.shutdown(wait=True, cancel_futures=True)
+        # Waiting jobs end at once because they are cancelled; a waiting clean-up still runs.
+        self._worker.shutdown(wait=True)
 
     def _run(self, job: Job, text: str, speaker: Speaker) -> None:
         if job.cancel.is_set():
             job.status = JobStatus.CANCELLED
             return
         job.status = JobStatus.PREPARING
+        began = time.monotonic()
         started: float | None = None
+        recording_id = self._library.new_id(speaker.engine.id, speaker.voice)
 
         def on_progress(done: int, total: int) -> None:
             nonlocal started
@@ -88,9 +99,23 @@ class JobManager:
 
         try:
             result = self._service.convert(
-                text, speaker, self._output_dir / f"{job.id}.wav", on_progress, job.cancel.is_set
+                text, speaker, self._library.wav(recording_id), on_progress, job.cancel.is_set
             )
-            job.wav, job.duration, job.status = result.wav, result.duration, JobStatus.DONE
+            recording = Recording(
+                id=recording_id,
+                text=preview(text),
+                words=count_words(text),
+                engine=speaker.engine.id,
+                voice=speaker.voice,
+                mood=speaker.mood,
+                duration=result.duration,
+                seconds_taken=time.monotonic() - began,
+            )
+            self._library.add(recording)
+            if job.cancel.is_set():  # everything was cleared while the last piece was joined
+                self._library.delete(recording_id)
+                raise ConversionCancelled("The conversion was stopped.")
+            job.recording, job.status = recording, JobStatus.DONE
         except ConversionCancelled:
             job.status = JobStatus.CANCELLED
         except TTSError as error:

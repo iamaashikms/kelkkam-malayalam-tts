@@ -47,6 +47,14 @@ def export(wav: Path, audio_format: str, sound: Sound = Sound()) -> Path:  # noq
         return destination
 
 
+def delete_audio(wav: Path) -> None:
+    """Delete a recording with every format and sound made from it."""
+    with _lock:
+        for path in [wav, *wav.parent.glob(f"{wav.stem}[.-]*")]:
+            if path.suffix != ".json":
+                path.unlink(missing_ok=True)
+
+
 def _remove_other_sounds(wav: Path, sound: Sound) -> None:
     """Keep one changed sound per conversion: trying many on a long text would fill the disk."""
     for path in wav.parent.glob(f"{wav.stem}-*"):

@@ -3,6 +3,7 @@
 import logging
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
+from dataclasses import asdict
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
@@ -19,7 +20,8 @@ from app.config import Settings
 from app.core.errors import AudioProcessingError, InvalidTextError
 from app.engines.base import TTSEngine
 from app.services.conversion import ConversionService, Speaker
-from app.services.jobs import Job, JobManager, JobStatus
+from app.services.jobs import Job, JobManager
+from app.services.library import Library, Recording
 
 logger = logging.getLogger(__name__)
 _STATIC = Path(__file__).parent / "static"
@@ -51,18 +53,19 @@ def _describe(job: Job) -> dict[str, Any]:
         "done": job.done,
         "total": job.total,
         "seconds_left": job.seconds_left,
-        "duration": job.duration,
+        "recording": asdict(job.recording) if job.recording else None,
         "error": job.error,
     }
 
 
 def create_app(engines: Sequence[TTSEngine], settings: Settings) -> FastAPI:
     service = ConversionService(engines, settings)
-    jobs = JobManager(service, settings.output_dir)
+    library = Library(settings.generated_dir)
+    jobs = JobManager(service, library)
 
     @asynccontextmanager
     async def lifespan(_: FastAPI) -> AsyncIterator[None]:
-        service.remove_old_files()
+        service.remove_old_pieces()
         yield
         jobs.close()
 
@@ -100,7 +103,14 @@ def create_app(engines: Sequence[TTSEngine], settings: Settings) -> FastAPI:
             raise HTTPException(404, "This conversion no longer exists. Please convert again.")
         return job
 
+    def find_recording(recording_id: str) -> Recording:
+        recording = library.get(recording_id)
+        if recording is None:
+            raise HTTPException(404, "This audio no longer exists. Please convert again.")
+        return recording
+
     FoundJob = Annotated[Job, Depends(find_job)]  # noqa: N806 - a type alias
+    FoundRecording = Annotated[Recording, Depends(find_recording)]  # noqa: N806
 
     @app.get("/api/status")
     def status() -> dict[str, Any]:
@@ -132,20 +142,30 @@ def create_app(engines: Sequence[TTSEngine], settings: Settings) -> FastAPI:
         jobs.cancel(job)
         return _describe(job)
 
-    @app.get("/api/jobs/{job_id}/audio.{audio_format}")
+    @app.get("/api/recordings")
+    def recordings() -> list[dict[str, Any]]:
+        return [asdict(recording) for recording in library.all()]
+
+    @app.delete("/api/recordings", status_code=204)
+    def clear_everything() -> None:
+        jobs.clear()
+
+    @app.delete("/api/recordings/{recording_id}", status_code=204)
+    def delete_recording(recording: FoundRecording) -> None:
+        library.delete(recording.id)
+
+    @app.get("/api/recordings/{recording_id}/audio.{audio_format}")
     def audio(
-        job: FoundJob,
+        recording: FoundRecording,
         audio_format: Literal["wav", "mp3", "m4a"],
         speed: Annotated[float, Query(ge=SPEED_RANGE[0], le=SPEED_RANGE[1])] = 1.0,
         pitch: Annotated[float, Query(ge=PITCH_RANGE[0], le=PITCH_RANGE[1])] = 0.0,
         tone: Annotated[float, Query(ge=TONE_RANGE[0], le=TONE_RANGE[1])] = 0.0,
     ) -> FileResponse:
-        if job.status is not JobStatus.DONE or job.wav is None or not job.wav.exists():
-            raise HTTPException(409, "The audio is not ready.")
         return FileResponse(
-            export(job.wav, audio_format, Sound(speed, pitch, tone)),
+            export(library.wav(recording.id), audio_format, Sound(speed, pitch, tone)),
             media_type=MEDIA_TYPES[audio_format],
-            filename=f"malayalam-speech.{audio_format}",
+            filename=f"{recording.id}.{audio_format}",
             content_disposition_type="inline",
         )
 
