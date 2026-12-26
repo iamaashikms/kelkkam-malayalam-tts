@@ -42,7 +42,7 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
    folder, which is how an interrupted conversion continues.
 6. **Join**: decode each piece, add pauses, write one mono 16-bit WAV at the engine's own rate. One
    piece is in memory at a time. The work folder is then deleted.
-7. **Keep**: `services/library.py` stores the WAV and a JSON description in `data/generated/`. These
+7. **Keep**: `services/naming.py` makes a safe file name, and `services/library.py` stores the WAV and a JSON description in `data/generated/`. These
    files are the list the page shows; there is no database.
 8. **Sound**: `audio.wav?speed=1.2&pitch=-2&tone=1` makes an adjusted copy with FFmpeg. The original
    stays, so changing a setting never makes the speech again.

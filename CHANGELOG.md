@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.3.0 - 2026-12-26
+
+- Name box: the audio file, the list and the downloads use the name you give. Without one, the name is the
+  first two words of the text and the voice, joined with underscores
+
 ## 1.2.0 - 2026-12-26
 
 - Fixed: a short noise between parts. Maya began a new sound after the end of many parts; it is now

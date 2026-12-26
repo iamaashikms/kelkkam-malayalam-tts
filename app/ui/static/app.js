@@ -88,7 +88,7 @@ function addFinished(recording) {
   showRecordings();
 }
 
-function nameOf(recording) {
+function speakerOf(recording) {
   const engine = engines.find((e) => e.id === recording.engine);
   const label = (list, id) => list?.find((item) => item.id === id)?.label.split(" – ")[0] ?? id;
   const mood = recording.mood && label(engine?.moods, recording.mood);
@@ -115,11 +115,12 @@ function showRecordings() {
   $("library").hidden = recordings.length === 0;
   $("recordings").replaceChildren(
     ...recordings.map((recording) => {
-      const name = nameOf(recording);
+      const name = recording.id;
       const about = element("div", "about", "");
       const preview = element("p", "preview", recording.text);
       preview.lang = "ml";
       const facts = [
+        speakerOf(recording),
         `${formatTime(recording.duration)} long`,
         formatCount(recording.words, "word"),
         `made in ${formatTime(recording.seconds_taken)}`,
@@ -149,7 +150,7 @@ function showRecordings() {
 function select(recording) {
   current = recording;
   resume = { place: 0, playing: false };
-  $("now").textContent = nameOf(recording);
+  $("now").textContent = recording.id;
   $("result").hidden = false;
   loadAudio({ fromStart: true });
   $("result").scrollIntoView({ block: "nearest" });
@@ -164,10 +165,10 @@ function closePlayer() {
 }
 
 async function remove(recording) {
-  if (!window.confirm(`Delete this audio?\n${nameOf(recording)}`)) return;
+  if (!window.confirm(`Delete this audio?\n${recording.id}`)) return;
   showError(null);
   try {
-    await api(`/api/recordings/${recording.id}`, { method: "DELETE" });
+    await api(`/api/recordings/${encodeURIComponent(recording.id)}`, { method: "DELETE" });
   } catch (error) {
     if (error.status !== 404) return showError(error.message); // 404: it is gone already
   }
@@ -179,7 +180,7 @@ async function remove(recording) {
 function audioUrl(format) {
   const changed = SOUND_NAMES.filter((name) => Number($(name).value) !== SOUND[name].normal);
   const query = new URLSearchParams(changed.map((name) => [name, $(name).value])).toString();
-  return `/api/recordings/${current.id}/audio.${format}${query && `?${query}`}`;
+  return `/api/recordings/${encodeURIComponent(current.id)}/audio.${format}${query && `?${query}`}`;
 }
 
 /** Put the finished audio in the player with the current sound, at the same place in the text. */
@@ -246,7 +247,7 @@ async function follow(id) {
     for (;;) {
       const job = await api(`/api/jobs/${id}`);
       showJob(job);
-      if (!ACTIVE.includes(job.status)) break;
+      if (!ACTIVE.includes(job.status)) return job;
       await new Promise((resolve) => setTimeout(resolve, POLL_MS));
     }
   } finally {
@@ -274,6 +275,7 @@ async function clearAfterRefresh() {
   await api("/api/recordings", { method: "DELETE" });
   localStorage.removeItem("job");
   $("text").value = "";
+  $("name").value = "";
 }
 
 $("text").addEventListener("input", updateCount);
@@ -307,6 +309,7 @@ $("form").addEventListener("submit", async (event) => {
   showError(null);
   $("progress").hidden = true;
   setBusy(true);
+  const name = $("name").value;
   try {
     const job = await api("/api/jobs", {
       method: "POST",
@@ -316,9 +319,12 @@ $("form").addEventListener("submit", async (event) => {
         engine: $("engine").value,
         voice: $("voice").value,
         mood: $("mood").value,
+        name,
       }),
     });
-    await follow(job.id);
+    const { status } = await follow(job.id);
+    // A name belongs to one recording. Keep one that was typed in the meantime.
+    if (status === "done" && $("name").value === name) $("name").value = "";
   } catch (error) {
     $("progress").hidden = true;
     showError(error.message);
