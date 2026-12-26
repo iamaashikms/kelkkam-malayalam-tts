@@ -1,12 +1,12 @@
 """Local web interface: a small JSON API and one static page."""
 
 import logging
-from collections.abc import AsyncIterator, Awaitable, Callable
+from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from pathlib import Path
 from typing import Annotated, Any, Literal
 
-from fastapi import Depends, FastAPI, HTTPException, Request, Response
+from fastapi import Depends, FastAPI, HTTPException, Query, Request, Response
 from fastapi.responses import FileResponse, JSONResponse
 from fastapi.staticfiles import StaticFiles
 from pydantic import BaseModel
@@ -14,10 +14,11 @@ from starlette.middleware.trustedhost import TrustedHostMiddleware
 
 from app import __doc__ as app_description
 from app.audio.export import MEDIA_TYPES, export, ffmpeg_path
+from app.audio.sound import PITCH_RANGE, SPEED_RANGE, TONE_RANGE, Sound
 from app.config import Settings
 from app.core.errors import AudioProcessingError, InvalidTextError
 from app.engines.base import TTSEngine
-from app.services.conversion import ConversionService
+from app.services.conversion import ConversionService, Speaker
 from app.services.jobs import Job, JobManager, JobStatus
 
 logger = logging.getLogger(__name__)
@@ -27,7 +28,20 @@ _CSP = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action
 
 class ConversionRequest(BaseModel):
     text: str
+    engine: str
     voice: str
+    mood: str = ""
+
+
+def _describe_engine(engine: TTSEngine) -> dict[str, Any]:
+    return {
+        "id": engine.id,
+        "label": engine.label,
+        "description": engine.description,
+        "installed": engine.is_installed,
+        "voices": [{"id": v.id, "label": v.label} for v in engine.voices],
+        "moods": [{"id": m.id, "label": m.label} for m in engine.moods],
+    }
 
 
 def _describe(job: Job) -> dict[str, Any]:
@@ -42,8 +56,8 @@ def _describe(job: Job) -> dict[str, Any]:
     }
 
 
-def create_app(engine: TTSEngine, settings: Settings) -> FastAPI:
-    service = ConversionService(engine, settings)
+def create_app(engines: Sequence[TTSEngine], settings: Settings) -> FastAPI:
+    service = ConversionService(engines, settings)
     jobs = JobManager(service, settings.output_dir)
 
     @asynccontextmanager
@@ -92,17 +106,22 @@ def create_app(engine: TTSEngine, settings: Settings) -> FastAPI:
     def status() -> dict[str, Any]:
         return {
             "app": "malayalam-tts",
-            "model_installed": engine.is_installed,
+            "engines": [_describe_engine(engine) for engine in engines],
             "formats": list(MEDIA_TYPES) if ffmpeg_path() else ["wav"],
-            "voices": [{"id": v.id, "label": v.label} for v in engine.voices],
             "max_text_chars": settings.max_text_chars,
         }
 
     @app.post("/api/jobs", status_code=202)
     def start(request: ConversionRequest) -> dict[str, Any]:
+        engine = next((e for e in engines if e.id == request.engine), None)
+        if engine is None:
+            raise HTTPException(422, "Please choose an engine from the list.")
         if request.voice not in {v.id for v in engine.voices}:
             raise HTTPException(422, "Please choose a voice from the list.")
-        return _describe(jobs.submit(request.text, request.voice))
+        if request.mood not in ({m.id for m in engine.moods} or {""}):
+            raise HTTPException(422, "Please choose a mood from the list.")
+        speaker = Speaker(engine, request.voice, request.mood)
+        return _describe(jobs.submit(request.text, speaker))
 
     @app.get("/api/jobs/{job_id}")
     def progress(job: FoundJob) -> dict[str, Any]:
@@ -114,11 +133,17 @@ def create_app(engine: TTSEngine, settings: Settings) -> FastAPI:
         return _describe(job)
 
     @app.get("/api/jobs/{job_id}/audio.{audio_format}")
-    def audio(job: FoundJob, audio_format: Literal["wav", "mp3", "m4a"]) -> FileResponse:
+    def audio(
+        job: FoundJob,
+        audio_format: Literal["wav", "mp3", "m4a"],
+        speed: Annotated[float, Query(ge=SPEED_RANGE[0], le=SPEED_RANGE[1])] = 1.0,
+        pitch: Annotated[float, Query(ge=PITCH_RANGE[0], le=PITCH_RANGE[1])] = 0.0,
+        tone: Annotated[float, Query(ge=TONE_RANGE[0], le=TONE_RANGE[1])] = 0.0,
+    ) -> FileResponse:
         if job.status is not JobStatus.DONE or job.wav is None or not job.wav.exists():
             raise HTTPException(409, "The audio is not ready.")
         return FileResponse(
-            export(job.wav, audio_format),
+            export(job.wav, audio_format, Sound(speed, pitch, tone)),
             media_type=MEDIA_TYPES[audio_format],
             filename=f"malayalam-speech.{audio_format}",
             content_disposition_type="inline",

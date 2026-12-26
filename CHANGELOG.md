@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.1.0 - 2026-12-26
+
+- Choose between three engines: Maya 2, Svara (with moods) and Piper (very fast)
+- Speed, pitch and tone controls that work before and after converting
+- `./scripts/setup.sh svara` adds the optional Svara engine
+- README rewritten for people who are new to this: setup, how it works, credits and licences
+
 ## 1.0.0 - 2026-12-26
 
 First release.
