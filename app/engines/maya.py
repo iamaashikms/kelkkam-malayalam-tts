@@ -53,18 +53,19 @@ AUDIO_CODEC = ModelFiles(
 )
 MODEL_FILES = (SPEECH_MODEL, AUDIO_CODEC)
 
-# The voices with Malayalam in their training data. The other ten speak it with an accent.
+# The voices with Malayalam in their training data; the other ten speak it with an accent.
+# Clearest first, as measured in docs/ENGINE_COMPARISON.md. The first one is the default.
 VOICES = (
-    Voice("Vaidehi", "Vaidehi – woman, calm and gentle"),
-    Voice("Malini", "Malini – older woman, steady narrator"),
     Voice("Jahnavi", "Jahnavi – woman, warm and friendly"),
-    Voice("Ahana", "Ahana – young woman, bright"),
-    Voice("Charvi", "Charvi – young woman, energetic"),
     Voice("Anirban", "Anirban – man, steady narrator"),
     Voice("Vasant", "Vasant – older man, steady narrator"),
+    Voice("Charvi", "Charvi – young woman, energetic"),
     Voice("Siddhant", "Siddhant – man, clear and professional"),
-    Voice("Satvik", "Satvik – young man, warm and friendly"),
+    Voice("Malini", "Malini – older woman, steady narrator"),
     Voice("Nakul", "Nakul – young man, bright"),
+    Voice("Vaidehi", "Vaidehi – woman, calm and gentle"),
+    Voice("Ahana", "Ahana – young woman, bright"),
+    Voice("Satvik", "Satvik – young man, warm and friendly"),
 )
 
 _FRAMES_PER_SECOND = 12.5
