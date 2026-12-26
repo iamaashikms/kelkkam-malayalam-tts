@@ -1,6 +1,6 @@
 # Project status
 
-Version 1.3.0, 26 December 2026. It has three engines, sound settings and a named list of generated audio; see [TASKS.md](TASKS.md).
+Version 1.4.0, 26 December 2026. It has three engines, sound settings and a named list of generated audio; see [TASKS.md](TASKS.md).
 
 | Check | Result |
 |---|---|
@@ -10,8 +10,9 @@ Version 1.3.0, 26 December 2026. It has three engines, sound settings and a name
 | Clean installation | Works from a fresh clone. The model files were copied, and setup repaired two that were removed on purpose |
 | Offline | Converted with all network access blocked by macOS |
 | Memory | 3.7 GB for the app during a long conversion, constant |
-| Speed (M4 Pro) | Maya 2: 1.57x real time in Low Power Mode. Svara: 0.74x. Piper: about 54x |
+| Speed (M4 Pro) | Maya 2: 8 to 9x real time for 100 s of speech or more, 5x for 43 s, 2x for a single part (plugged in). Svara: 0.74x. Piper: about 54x |
 | Engines | Each converts real text with network connections forbidden |
+| Reading 12 parts at once | Predicts the same sounds as one at a time, within rounding (1.6% against 1.8% for rounding alone); 39 joins without noise; not transcribed again |
 | Noise between parts | 40 short Maya pieces, five voices: 29 ended with a noise before the fix, none after |
 | List, delete, refresh | Tested in the browser, also refreshing during a conversion: files deleted, memory freed |
 | Sound settings | Length, pitch and bass/treble measured; speech stays understandable; checked in the browser |
@@ -32,6 +33,7 @@ Version 1.3.0, 26 December 2026. It has three engines, sound settings and a name
 
 ## Known limits
 
-- Stop takes effect after the part being read, up to about 15 seconds
+- Stop takes effect when the next part is finished, up to about 15 seconds. Maya's other unfinished parts
+  are read again when the conversion continues
 - Uncommon abbreviations and codes may be read letter by letter or wrongly
 - Malayalam typed in English letters (Manglish) is read as English

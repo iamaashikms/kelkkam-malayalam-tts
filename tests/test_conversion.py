@@ -3,6 +3,7 @@ from __future__ import annotations
 import os
 import time
 from pathlib import Path
+from typing import Any
 
 import numpy as np
 import pytest
@@ -98,6 +99,30 @@ def test_implausible_audio_is_generated_again(
     assert len(set(seeds)) == 2
 
 
+def test_pieces_finished_in_any_order_are_joined_in_the_right_one(
+    settings: Settings, tmp_path: Path
+) -> None:
+    class Backwards(FakeEngine):
+        def synthesize_many(self, texts: Any, *choice: Any) -> Any:
+            return reversed(list(super().synthesize_many(texts, *choice)))
+
+    levels = {"ഒന്ന്": 0.1, "രണ്ട്": 0.2, "മൂന്ന്": 0.3}
+
+    def speak(text: str, seed: int) -> np.ndarray:
+        if "രണ്ട്" in text and seed == 1000:
+            return np.zeros(RATE, dtype=np.float32)  # this one has to be tried again
+        return tone(1, level=next(level for word, level in levels.items() if word in text))
+
+    engine = Backwards(speak)
+    result = ConversionService([engine], settings).convert(
+        "\n".join(levels), Speaker(engine, "A"), tmp_path / "out.wav"
+    )
+    audio, _ = sf.read(result.wav)
+    peaks = [np.abs(part).max() for part in np.array_split(audio, 3)]
+    assert peaks == sorted(peaks)
+    assert len(engine.spoken) == 4
+
+
 def test_a_difficult_piece_is_read_in_smaller_parts(settings: Settings, tmp_path: Path) -> None:
     engine = FakeEngine(lambda text, seed: tone(len(text) / 14 if len(text) < 40 else 0.1))
     text = SENTENCE.format(1)
@@ -108,7 +133,7 @@ def test_a_difficult_piece_is_read_in_smaller_parts(settings: Settings, tmp_path
 
 def test_unreadable_text_reports_the_part(settings: Settings, tmp_path: Path) -> None:
     engine = FakeEngine(lambda text, seed: np.zeros(RATE, dtype=np.float32))
-    with pytest.raises(SynthesisError, match="Part 1"):
+    with pytest.raises(SynthesisError, match="മലയാളം"):
         ConversionService([engine], settings).convert(
             "മലയാളം.", Speaker(engine, "A"), tmp_path / "out.wav"
         )

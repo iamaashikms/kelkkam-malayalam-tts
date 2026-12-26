@@ -98,7 +98,7 @@ time it took. To compare voices, keep the same text, choose another voice and co
 
 | Engine | Best for | Voices | Speed | Memory |
 |---|---|---|---|---|
-| **Maya 2** (normal choice) | Finished narration; the most natural | 10 | 10 minutes of speech in 6 to 7 minutes | about 4 GB |
+| **Maya 2** (normal choice) | Finished narration; the most natural | 10 | 10 minutes of speech in 1 to 2 minutes | about 5 GB |
 | **Svara** | Stories that need a mood: happy, sad, fearful, angry, surprised or disgusted | 2 | 10 minutes of speech in about 14 minutes | about 5 GB |
 | **Piper** | Quick drafts and slower Macs; sounds plainer | 2 | 10 minutes of speech in about 10 seconds | under 1 GB |
 
@@ -175,7 +175,7 @@ Your text
    │  2. Clean up    "1990-ൽ" → "തൊണ്ണൂറിൽ": numbers, dates, money and units become words
    │  3. Split       into pieces of up to 220 characters, at the ends of sentences
    ▼
-Voice engine         reads one piece at a time
+Voice engine         reads the pieces (Maya reads up to 12 at once)
    │  4. Verify      a silent, cut-off or stuck piece is made again
    │  5. Save        each finished piece, so an interruption loses nothing
    ▼

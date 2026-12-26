@@ -11,6 +11,7 @@
 - [x] Version 1.1.0: three engines, moods, speed, pitch and tone, README for newcomers
 - [x] Version 1.2.0: quiet joins, generated audio list, spectrum, word count and timing
 - [x] Version 1.3.0: names for generated audio
+- [x] Version 1.4.0: Maya reads 12 parts at once
 
 ## Open
 
