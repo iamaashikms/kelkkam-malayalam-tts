@@ -1,0 +1,29 @@
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+.coverage
+htmlcov/
+build/
+dist/
+
+# Models, generated audio and working files are never committed
+models/*
+!models/README.md
+data/
+*.wav
+*.mp3
+*.m4a
+*.safetensors
+*.log
+
+# Secrets and machine files
+.env
+.env.*
+.DS_Store
+.claude/settings.local.json
+.claude/worktrees/
