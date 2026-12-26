@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.5.1 - 2026-12-26
+
+- `./start.sh` starts the app from VS Code or any terminal; Control-C stops it
+
 ## 1.5.0 - 2026-12-26
 
 - Six more women for Piper: Revathi, Bhavani, Lakshmi, Parvathy, Anjali and Nandini. They are less clear
