@@ -5,6 +5,7 @@ import threading
 import time
 from collections.abc import Iterator
 from typing import Any
+from urllib.parse import quote
 
 import numpy as np
 import pytest
@@ -128,6 +129,26 @@ def test_generated_audio_is_listed_and_deleted_one_by_one(
     assert client.delete(f"/api/recordings/{first['id']}").status_code == 404
     names = {path.name for path in settings.generated_dir.iterdir()}
     assert names == {f"{second['id']}.wav", f"{second['id']}.json"}
+
+
+def test_names_of_generated_audio(client: TestClient, settings: Settings) -> None:
+    def convert(**choice: str) -> str:
+        job = wait(client, start(client, "രാത്രി, ആരോ വാതിലിൽ മുട്ടി.", **choice).json()["id"])
+        return str(job["recording"]["id"])
+
+    assert convert(name=" എന്റെ കഥ 1/2 ") == "എന്റെ കഥ 1_2"
+    assert convert() == "രാത്രി_ആരോ_Voice_A"
+    assert convert(voice="B", name="  ") == "രാത്രി_ആരോ_Voice_B"
+    assert convert(voice="B") == "രാത്രി_ആരോ_Voice_B_2"
+    names = [recording["id"] for recording in client.get("/api/recordings").json()]
+    assert len(names) == 4
+    for name in names:
+        assert (settings.generated_dir / f"{name}.wav").is_file()
+        audio = client.get(f"/api/recordings/{quote(name)}/audio.wav")
+        assert audio.status_code == 200
+        assert quote(f"{name}.wav") in audio.headers["content-disposition"]
+        assert client.delete(f"/api/recordings/{quote(name)}").status_code == 204
+    assert list(settings.generated_dir.iterdir()) == []
 
 
 def test_generated_audio_is_still_there_after_a_restart(settings: Settings) -> None:

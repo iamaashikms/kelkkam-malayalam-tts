@@ -1,6 +1,6 @@
 # Project status
 
-Version 1.2.0, 26 December 2026. It has three engines, sound settings and a list of generated audio; see [TASKS.md](TASKS.md).
+Version 1.3.0, 26 December 2026. It has three engines, sound settings and a named list of generated audio; see [TASKS.md](TASKS.md).
 
 | Check | Result |
 |---|---|

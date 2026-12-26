@@ -33,6 +33,7 @@ class ConversionRequest(BaseModel):
     engine: str
     voice: str
     mood: str = ""
+    name: str = ""
 
 
 def _describe_engine(engine: TTSEngine) -> dict[str, Any]:
@@ -131,7 +132,7 @@ def create_app(engines: Sequence[TTSEngine], settings: Settings) -> FastAPI:
         if request.mood not in ({m.id for m in engine.moods} or {""}):
             raise HTTPException(422, "Please choose a mood from the list.")
         speaker = Speaker(engine, request.voice, request.mood)
-        return _describe(jobs.submit(request.text, speaker))
+        return _describe(jobs.submit(request.text, speaker, request.name))
 
     @app.get("/api/jobs/{job_id}")
     def progress(job: FoundJob) -> dict[str, Any]:

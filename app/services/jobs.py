@@ -13,6 +13,7 @@ from enum import StrEnum
 from app.core.errors import ConversionCancelled, TTSError
 from app.services.conversion import ConversionService, Speaker
 from app.services.library import Library, Recording, count_words, preview
+from app.services.naming import file_name
 
 logger = logging.getLogger(__name__)
 
@@ -50,11 +51,11 @@ class JobManager:
         # two conversions at once would only slow each other down.
         self._worker = ThreadPoolExecutor(max_workers=1, thread_name_prefix="tts")
 
-    def submit(self, text: str, speaker: Speaker) -> Job:
+    def submit(self, text: str, speaker: Speaker, name: str = "") -> Job:
         self._service.check(text)
         job = Job(id=uuid.uuid4().hex)
         self._jobs[job.id] = job
-        self._worker.submit(self._run, job, text, speaker)
+        self._worker.submit(self._run, job, text, speaker, name)
         return job
 
     def get(self, job_id: str) -> Job | None:
@@ -80,14 +81,16 @@ class JobManager:
         # Waiting jobs end at once because they are cancelled; a waiting clean-up still runs.
         self._worker.shutdown(wait=True)
 
-    def _run(self, job: Job, text: str, speaker: Speaker) -> None:
+    def _run(self, job: Job, text: str, speaker: Speaker, name: str) -> None:
         if job.cancel.is_set():
             job.status = JobStatus.CANCELLED
             return
         job.status = JobStatus.PREPARING
         began = time.monotonic()
         started: float | None = None
-        recording_id = self._library.new_id(speaker.engine.id, speaker.voice)
+        voice = next(v.short_label for v in speaker.engine.voices if v.id == speaker.voice)
+        # Chosen when the work starts: earlier conversions in the queue may take the same name.
+        recording_id = self._library.free_id(file_name(name, text, voice))
 
         def on_progress(done: int, total: int) -> None:
             nonlocal started
@@ -110,6 +113,7 @@ class JobManager:
                 mood=speaker.mood,
                 duration=result.duration,
                 seconds_taken=time.monotonic() - began,
+                created=time.time(),
             )
             self._library.add(recording)
             if job.cancel.is_set():  # everything was cleared while the last piece was joined

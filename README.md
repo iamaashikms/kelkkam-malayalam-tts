@@ -86,6 +86,8 @@ from there.
 Every conversion is added to the **Generated audio** list, with its voice, length, word count and the
 time it took. To compare voices, keep the same text, choose another voice and convert again.
 
+- **Name** gives the audio file its name. Leave it empty to use the first two words of the text and the
+  voice, such as `രാത്രി_ആരോ_Meera`. If the name is taken, the new file gets `_2`, `_3` and so on.
 - The files are in the app's folder, in `data/generated`. Git ignores them, so they are never uploaded.
 - **Delete** removes one recording.
 - **Refreshing the page deletes all of them**, stops a running conversion, empties the text box and
