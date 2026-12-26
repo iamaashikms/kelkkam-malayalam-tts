@@ -20,7 +20,12 @@ pytestmark = pytest.mark.model
 
 @pytest.mark.parametrize(
     ("engine_id", "voice", "mood"),
-    [("maya", "Anirban", ""), ("svara", "Malayalam (Male)", "sad"), ("piper", "meera", "")],
+    [
+        ("maya", "Anirban", ""),
+        ("svara", "Malayalam (Male)", "sad"),
+        ("piper", "meera", ""),
+        ("piper", "revathi", ""),
+    ],
 )
 def test_real_speech_is_made_without_the_internet(
     engine_id: str, voice: str, mood: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch

@@ -12,6 +12,7 @@
 - [x] Version 1.2.0: quiet joins, generated audio list, spectrum, word count and timing
 - [x] Version 1.3.0: names for generated audio
 - [x] Version 1.4.0: Maya reads 12 parts at once
+- [x] Version 1.5.0: six more women for Piper
 
 ## Open
 
