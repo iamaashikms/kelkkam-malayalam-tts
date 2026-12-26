@@ -6,7 +6,7 @@ import hashlib
 import logging
 import shutil
 import time
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -78,18 +78,26 @@ class ConversionService:
         work.mkdir(parents=True, exist_ok=True)
         destination.parent.mkdir(parents=True, exist_ok=True)
 
-        parts: list[tuple[Path, float]] = []
-        on_progress(0, len(chunks))
-        for index, chunk in enumerate(chunks):
+        paths = [work / f"{index:06d}.wav" for index in range(len(chunks))]
+        missing = [
+            index
+            for index, path in enumerate(paths)
+            if not processing.is_valid_chunk(path, engine.sample_rate)
+        ]
+        done = len(chunks) - len(missing)
+        on_progress(done, len(chunks))
+        if missing:
             if is_cancelled():
                 raise ConversionCancelled("The conversion was stopped.")
-            path = work / f"{index:06d}.wav"
-            if not processing.is_valid_chunk(path, engine.sample_rate):
-                audio = self._speak(chunk.text, speaker, index)
-                processing.save_chunk(path, audio, engine.sample_rate)
-            parts.append((path, PARAGRAPH_PAUSE if chunk.ends_paragraph else SENTENCE_PAUSE))
-            on_progress(index + 1, len(chunks))
+            for position, audio in self._speak([chunks[i].text for i in missing], speaker):
+                processing.save_chunk(paths[missing[position]], audio, engine.sample_rate)
+                done += 1
+                on_progress(done, len(chunks))
+                if is_cancelled() and done < len(chunks):
+                    raise ConversionCancelled("The conversion was stopped.")
 
+        pauses = [PARAGRAPH_PAUSE if c.ends_paragraph else SENTENCE_PAUSE for c in chunks]
+        parts = list(zip(paths, pauses, strict=True))
         duration = processing.join_chunks(parts, destination, engine.sample_rate)
         shutil.rmtree(work, ignore_errors=True)
         return ConversionResult(destination, duration)
@@ -119,35 +127,53 @@ class ConversionService:
         key = "\n".join([*who, *(c.text for c in chunks)])
         return self._settings.work_dir / hashlib.sha256(key.encode()).hexdigest()[:24]
 
-    def _speak(self, text: str, speaker: Speaker, index: int) -> Samples:
-        """Generate one piece, trying again with another seed when the result is implausible."""
+    def _speak(self, texts: Sequence[str], speaker: Speaker) -> Iterator[tuple[int, Samples]]:
+        """Yield (position, speech) in any order. Implausible results are tried again."""
         engine = speaker.engine
-        rate = engine.sample_rate
+        waiting = list(range(len(texts)))
         for attempt in range(_ATTEMPTS):
-            audio = engine.synthesize(text, speaker.voice, speaker.mood, seed=1000 + attempt)
-            try:
-                trimmed = processing.trim(audio, rate)
-            except AudioProcessingError:
-                logger.warning("Piece %d was silent (attempt %d)", index + 1, attempt + 1)
-                continue
-            if _is_plausible(len(text), len(trimmed) / rate):
-                return trimmed
-            logger.warning(
-                "Piece %d: %d characters in %.1f s is implausible (attempt %d)",
-                index + 1, len(text), len(trimmed) / rate, attempt + 1,
-            )  # fmt: skip
-        # Shorter text is easier for the model, so read the piece in halves before giving up.
-        if len(text) >= _MIN_SPLIT_CHARS:
-            pause = np.zeros(int(SENTENCE_PAUSE * rate), dtype=np.float32)
-            halves = [
-                self._speak(half.text, speaker, index)
-                for half in split_text(text, len(text) * 2 // 3)
-            ]
-            return np.concatenate([part for half in halves for part in (half, pause)][:-1])
-        raise SynthesisError(
-            f"Part {index + 1} could not be read aloud correctly: “{text[:60]}”. "
-            "Check that part of the text, then press Convert again to continue."
-        )
+            failed = []
+            for position, audio in engine.synthesize_many(
+                [texts[index] for index in waiting], speaker.voice, speaker.mood, 1000 + attempt
+            ):
+                index = waiting[position]
+                speech = _usable_speech(texts[index], audio, engine.sample_rate)
+                if speech is None:
+                    failed.append(index)
+                else:
+                    yield index, speech
+            waiting = sorted(failed)
+            if not waiting:
+                return
+        for index in waiting:
+            yield index, self._speak_in_halves(texts[index], speaker)
+
+    def _speak_in_halves(self, text: str, speaker: Speaker) -> Samples:
+        """Shorter text is easier for the model, so this is the last thing to try."""
+        if len(text) < _MIN_SPLIT_CHARS:
+            raise SynthesisError(
+                f"This part could not be read aloud correctly: “{text[:60]}”. "
+                "Check that part of the text, then press Convert again to continue."
+            )
+        halves = [half.text for half in split_text(text, len(text) * 2 // 3)]
+        speech = dict(self._speak(halves, speaker))
+        pause = np.zeros(int(SENTENCE_PAUSE * speaker.engine.sample_rate), dtype=np.float32)
+        parts = [part for i in range(len(halves)) for part in (speech[i], pause)]
+        return np.concatenate(parts[:-1])
+
+
+def _usable_speech(text: str, audio: Samples, rate: int) -> Samples | None:
+    """The speech without silence around it, or None when it cannot be right."""
+    try:
+        speech = processing.trim(audio, rate)
+    except AudioProcessingError:
+        logger.warning("A piece was silent: %s…", text[:20])
+        return None
+    seconds = len(speech) / rate
+    if _is_plausible(len(text), seconds):
+        return speech
+    logger.warning("%d characters in %.1f s is implausible: %s…", len(text), seconds, text[:20])
+    return None
 
 
 def _is_plausible(characters: int, seconds: float) -> bool:

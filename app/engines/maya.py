@@ -1,6 +1,6 @@
 """Maya 2 Native on Apple Silicon, through mlx-audio.
 
-MLX ties work to the thread that created it: load() and synthesize() must run on one thread.
+MLX ties work to the thread that created it: load() and synthesize_many() must run on one thread.
 """
 
 from __future__ import annotations
@@ -9,6 +9,7 @@ import gc
 import logging
 import os
 import time
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 from typing import Any
 
@@ -60,7 +61,7 @@ VOICES = (
     Voice("Satvik", "Satvik – young man, warm and friendly"),
 )
 
-_FRAMES_PER_SECOND = 12.5
+_STEPS_PER_SECOND = 12.5
 _LANGUAGE = "ml"
 _SILENCE = 0.001  # -60 dBFS; the model's own silence is about -73
 
@@ -77,14 +78,14 @@ class MayaEngine:
 
     def __init__(self, models_dir: Path) -> None:
         self._models_dir = models_dir
-        self._model: Any = None
+        self._reader: Any = None
 
     @property
     def is_installed(self) -> bool:
         return are_downloaded(self.model_files, self._models_dir)
 
     def load(self) -> None:
-        if self._model is not None:
+        if self._reader is not None:
             return
         if not self.is_installed:
             raise ModelLoadError(
@@ -98,6 +99,8 @@ class MayaEngine:
             from mlx_audio.codec.models.mimi import Mimi
             from mlx_audio.codec.models.mimi.mimi import mimi_202407
             from mlx_audio.tts.utils import load
+
+            from app.engines.maya_batch import BatchReader
 
             model = load(self._models_dir / SPEECH_MODEL.folder)
             codec = Mimi(mimi_202407(32))
@@ -114,47 +117,38 @@ class MayaEngine:
                 "The speech model could not be loaded. Close other large apps and try again. "
                 "If it keeps failing, run ./scripts/setup.sh to repair the download."
             ) from error
-        self._model = model
+        self._reader = BatchReader(model, _LANGUAGE)
         logger.info("Speech model loaded in %.1f s", time.perf_counter() - started)
 
     def unload(self) -> None:
-        if self._model is None:
+        if self._reader is None:
             return
         import mlx.core as mx
 
-        self._model = None
+        self._reader = None
         gc.collect()
         mx.clear_cache()
 
     def expand_numbers(self, text: str) -> str:
         return expand_malayalam_numbers(text)
 
-    def synthesize(self, text: str, voice: str, mood: str, seed: int) -> Samples:
+    def synthesize_many(
+        self, texts: Sequence[str], voice: str, mood: str, seed: int
+    ) -> Iterator[tuple[int, Samples]]:
         self.load()
         import mlx.core as mx
 
         mx.random.seed(seed)
         # Slow Malayalam speech is about 8 characters a second; past double that time it is stuck.
-        max_seconds = 5 + len(text) / 4
+        max_steps = [int((5 + len(text) / 4) * _STEPS_PER_SECOND) for text in texts]
         try:
-            parts = [
-                np.array(result.audio, dtype=np.float32)
-                for result in self._model.generate(
-                    text,
-                    voice=voice,
-                    lang_code=_LANGUAGE,
-                    normalize=False,
-                    max_tokens=int(max_seconds * _FRAMES_PER_SECOND),
-                )
-            ]
+            for index, audio in self._reader.read(texts, voice, max_steps):
+                yield index, drop_false_start(audio, self.sample_rate)
         except Exception as error:
             logger.exception("Speech generation failed")
             raise SynthesisError("The speech model failed while reading the text.") from error
         finally:
             mx.clear_cache()
-        if not parts:
-            raise SynthesisError("The speech model returned no audio.")
-        return drop_false_start(np.concatenate(parts), self.sample_rate)
 
 
 def drop_false_start(audio: Samples, sample_rate: int) -> Samples:
@@ -163,7 +157,7 @@ def drop_false_start(audio: Samples, sample_rate: int) -> Samples:
     The model often decides to stop one step late. By then it has fallen silent and started another
     sound, which is cut off after 80 ms and is heard as a noise between two pieces.
     """
-    step = int(sample_rate / _FRAMES_PER_SECOND)
+    step = int(sample_rate / _STEPS_PER_SECOND)
     before = audio[-step - step // 2 : -step]
     if len(before) and float(np.sqrt(np.mean(before**2))) < _SILENCE:
         return audio[:-step]
