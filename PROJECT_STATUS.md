@@ -1,6 +1,6 @@
 # Project status
 
-Version 1.0.0, 26 December 2026. All five phases are done; see [TASKS.md](TASKS.md).
+Version 1.1.0, 26 December 2026. Three engines and sound settings were added to the finished 1.0.0; see [TASKS.md](TASKS.md).
 
 | Check | Result |
 |---|---|
@@ -10,11 +10,17 @@ Version 1.0.0, 26 December 2026. All five phases are done; see [TASKS.md](TASKS.
 | Clean installation | Works from a fresh clone. The model files were copied, and setup repaired two that were removed on purpose |
 | Offline | Converted with all network access blocked by macOS |
 | Memory | 3.7 GB for the app during a long conversion, constant |
-| Speed | 1.57x real time on an M4 Pro in Low Power Mode |
+| Speed (M4 Pro) | Maya 2: 1.57x real time in Low Power Mode. Svara: 0.74x. Piper: about 54x |
+| Engines | Each converts real text with network connections forbidden |
+| Sound settings | Length, pitch and bass/treble measured; speech stays understandable; checked in the browser |
 
 ## Not verified
 
-- How natural each of the ten voices sounds: the owner listened to samples and approved them on
+- How natural Svara's moods and the Piper voices sound to a Malayalam speaker
+- Long conversions (over a minute) with Svara, and Svara on a 16 GB Mac
+- Setup on a new Mac by following the README from the start; Svara through `./scripts/setup.sh svara` was
+  only checked with the files already present
+- How natural each of the ten Maya voices sounds: the owner listened to samples and approved them on
   2026-12-26, but did not score the voices one by one
 - Real conversions longer than 11 minutes of audio
 - Macs other than the M4 Pro

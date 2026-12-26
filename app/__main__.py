@@ -14,7 +14,7 @@ import webbrowser
 import uvicorn
 
 from app.config import Settings
-from app.engines.maya import MayaEngine
+from app.engines.registry import create_engines
 from app.ui.server import create_app
 
 logger = logging.getLogger("app")
@@ -54,7 +54,7 @@ def main() -> int:
         threading.Timer(1.5, webbrowser.open, [url]).start()
     logger.info("Malayalam TTS is running at %s. Press Control-C to stop.", url)
     uvicorn.run(
-        create_app(MayaEngine(settings.models_dir), settings),
+        create_app(create_engines(settings.models_dir), settings),
         host=settings.host,
         port=settings.port,
         log_level="warning",

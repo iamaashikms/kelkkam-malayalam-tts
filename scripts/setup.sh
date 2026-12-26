@@ -1,9 +1,17 @@
 #!/bin/bash
-# Prepares everything: checks, Python environment, speech model. Safe to run again at any time.
+# Prepares everything: checks, Python environment, speech models. Safe to run again at any time.
+#   ./scripts/setup.sh           Maya 2 and Piper
+#   ./scripts/setup.sh svara     adds Svara (another 3.6 GB)
+#   --no-dev                     without the developer tools
 set -euo pipefail
 cd "$(dirname "$0")/.."
 export PATH="$PATH:/opt/homebrew/bin"
 UV_VERSION="0.14.0"
+
+sync_options=(); engines=()
+for argument in "$@"; do
+  if [[ "$argument" == --* ]]; then sync_options+=("$argument"); else engines+=("$argument"); fi
+done
 
 fail() { echo "✗ $1" >&2; exit 1; }
 
@@ -28,9 +36,9 @@ echo "→ Preparing the Python environment (.venv)"
 [[ -x .venv/bin/python ]] || "$python" -m venv .venv
 [[ -x .venv/bin/uv ]] || .venv/bin/python -m pip install --quiet --disable-pip-version-check "uv==$UV_VERSION"
 # --inexact keeps uv itself, which lives in the same environment.
-.venv/bin/uv sync --locked --inexact --quiet "$@"
+.venv/bin/uv sync --locked --inexact --quiet ${sync_options[@]+"${sync_options[@]}"}
 
-echo "→ Preparing the speech model (3.7 GB the first time)"
-.venv/bin/python -m scripts.download_models
+echo "→ Preparing the speech models (3.8 GB the first time)"
+.venv/bin/python -m scripts.download_models ${engines[@]+"${engines[@]}"}
 
 echo "✓ Ready. Double-click 'Start Malayalam TTS.command' to open the app."

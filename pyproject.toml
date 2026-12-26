@@ -1,6 +1,6 @@
 [project]
 name = "malayalam-tts"
-version = "1.0.0"
+version = "1.1.0"
 description = "Fully local Malayalam text-to-speech for Apple Silicon Macs"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
@@ -10,7 +10,9 @@ dependencies = [
     # Pinned exactly: the engine adapter relies on Maya 2 internals of this release.
     "mlx-audio==0.6.13",
     "numpy>=1.26,<3",
+    "piper-tts>=1.9.2,<2",
     "soundfile>=0.13,<1",
+    "tokenizers>=0.21",
     "uvicorn>=0.34,<1",
 ]
 

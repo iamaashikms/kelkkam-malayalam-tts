@@ -6,7 +6,7 @@ import hashlib
 import logging
 import shutil
 import time
-from collections.abc import Callable
+from collections.abc import Callable, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -35,14 +35,23 @@ IsCancelled = Callable[[], bool]
 
 
 @dataclass(frozen=True)
+class Speaker:
+    """Who reads the text, and how."""
+
+    engine: TTSEngine
+    voice: str
+    mood: str = ""
+
+
+@dataclass(frozen=True)
 class ConversionResult:
     wav: Path
     duration: float
 
 
 class ConversionService:
-    def __init__(self, engine: TTSEngine, settings: Settings) -> None:
-        self._engine = engine
+    def __init__(self, engines: Sequence[TTSEngine], settings: Settings) -> None:
+        self._engines = engines
         self._settings = settings
 
     def check(self, text: str) -> None:
@@ -51,7 +60,7 @@ class ConversionService:
     def convert(
         self,
         text: str,
-        voice: str,
+        speaker: Speaker,
         destination: Path,
         on_progress: Progress = lambda done, total: None,
         is_cancelled: IsCancelled = lambda: False,
@@ -62,11 +71,10 @@ class ConversionService:
         again after a failure, a cancel or a crash continues where it stopped.
         """
         self.check(text)
-        self._engine.load()
-        chunks = split_text(
-            normalise(text, self._engine.expand_numbers), self._settings.max_chunk_chars
-        )
-        work = self._work_folder(chunks, voice)
+        engine = speaker.engine
+        self._load_only(engine)
+        chunks = split_text(normalise(text, engine.expand_numbers), self._settings.max_chunk_chars)
+        work = self._work_folder(chunks, speaker)
         work.mkdir(parents=True, exist_ok=True)
         destination.parent.mkdir(parents=True, exist_ok=True)
 
@@ -76,13 +84,13 @@ class ConversionService:
             if is_cancelled():
                 raise ConversionCancelled("The conversion was stopped.")
             path = work / f"{index:06d}.wav"
-            if not processing.is_valid_chunk(path, self._engine.sample_rate):
-                audio = self._speak(chunk.text, voice, index)
-                processing.save_chunk(path, audio, self._engine.sample_rate)
+            if not processing.is_valid_chunk(path, engine.sample_rate):
+                audio = self._speak(chunk.text, speaker, index)
+                processing.save_chunk(path, audio, engine.sample_rate)
             parts.append((path, PARAGRAPH_PAUSE if chunk.ends_paragraph else SENTENCE_PAUSE))
             on_progress(index + 1, len(chunks))
 
-        duration = processing.join_chunks(parts, destination, self._engine.sample_rate)
+        duration = processing.join_chunks(parts, destination, engine.sample_rate)
         shutil.rmtree(work, ignore_errors=True)
         return ConversionResult(destination, duration)
 
@@ -98,15 +106,24 @@ class ConversionService:
                 else:
                     path.unlink(missing_ok=True)
 
-    def _work_folder(self, chunks: list[Chunk], voice: str) -> Path:
-        key = "\n".join([self._engine.name, voice, *(c.text for c in chunks)])
+    def _load_only(self, engine: TTSEngine) -> None:
+        """Two large models at once would not fit in the memory of a 16 GB Mac."""
+        for other in self._engines:
+            if other is not engine:
+                other.unload()
+        engine.load()
+
+    def _work_folder(self, chunks: list[Chunk], speaker: Speaker) -> Path:
+        who = [speaker.engine.name, speaker.voice, speaker.mood]
+        key = "\n".join([*who, *(c.text for c in chunks)])
         return self._settings.work_dir / hashlib.sha256(key.encode()).hexdigest()[:24]
 
-    def _speak(self, text: str, voice: str, index: int) -> Samples:
+    def _speak(self, text: str, speaker: Speaker, index: int) -> Samples:
         """Generate one piece, trying again with another seed when the result is implausible."""
-        rate = self._engine.sample_rate
+        engine = speaker.engine
+        rate = engine.sample_rate
         for attempt in range(_ATTEMPTS):
-            audio = self._engine.synthesize(text, voice, seed=1000 + attempt)
+            audio = engine.synthesize(text, speaker.voice, speaker.mood, seed=1000 + attempt)
             try:
                 trimmed = processing.trim(audio, rate)
             except AudioProcessingError:
@@ -122,7 +139,7 @@ class ConversionService:
         if len(text) >= _MIN_SPLIT_CHARS:
             pause = np.zeros(int(SENTENCE_PAUSE * rate), dtype=np.float32)
             halves = [
-                self._speak(half.text, voice, index)
+                self._speak(half.text, speaker, index)
                 for half in split_text(text, len(text) * 2 // 3)
             ]
             return np.concatenate([part for half in halves for part in (half, pause)][:-1])
