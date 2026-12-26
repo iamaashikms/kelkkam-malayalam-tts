@@ -13,9 +13,11 @@
 - [x] Version 1.3.0: names for generated audio
 - [x] Version 1.4.0: Maya reads 12 parts at once
 - [x] Version 1.5.0: six more women for Piper
+- [x] Version 1.5.1: `./start.sh` for VS Code and other terminals
 
 ## Open
 
+- [ ] Piper copies of Maya's five women (requested 2026-12-26): measure the training time on this Mac first
 - [ ] The owner listens to the Svara moods and the Piper voices
 - [ ] The owner chooses a licence, and whether to make the repository public
 
