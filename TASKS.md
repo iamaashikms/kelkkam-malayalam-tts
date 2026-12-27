@@ -15,6 +15,7 @@
 - [x] Version 1.5.0: six more women for Piper
 - [x] Version 1.5.1: `./start.sh` for VS Code and other terminals
 - [x] Version 1.6.0: Jahnavi for Piper, trained in one night; the owner approved the samples (2026-12-27)
+- [x] Version 1.7.0: the six less clear Piper women removed at the owner's request (2026-12-27)
 
 ## Open
 
