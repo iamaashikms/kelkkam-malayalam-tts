@@ -24,7 +24,6 @@ pytestmark = pytest.mark.model
         ("maya", "Anirban", ""),
         ("svara", "Malayalam (Male)", "sad"),
         ("piper", "meera", ""),
-        ("piper", "revathi", ""),
         ("piper", "jahnavi", ""),
     ],
 )

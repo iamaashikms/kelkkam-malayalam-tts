@@ -1,6 +1,6 @@
 [project]
 name = "malayalam-tts"
-version = "1.6.0"
+version = "1.7.0"
 description = "Fully local Malayalam text-to-speech for Apple Silicon Macs"
 readme = "README.md"
 requires-python = ">=3.11,<3.14"
