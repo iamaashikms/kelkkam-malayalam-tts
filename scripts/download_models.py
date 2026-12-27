@@ -58,8 +58,9 @@ def download(url: str, target: Path, expected_hash: str) -> bool:
     for _ in range(2):  # the second time from the start, if what was kept turns out to be damaged
         if not _has_hash(partial, expected_hash):
             command = [curl, "-fL", "--progress-bar", "--retry", "3", "-C", "-"]
+            # Run inside the folder: curl on Windows cannot write to a path with Malayalam letters.
             code = subprocess.run(  # noqa: S603
-                [*command, "-o", str(partial), url], check=False
+                [*command, "-o", partial.name, url], cwd=partial.parent, check=False
             ).returncode
             if code in _CANNOT_CONTINUE:
                 partial.unlink(missing_ok=True)
