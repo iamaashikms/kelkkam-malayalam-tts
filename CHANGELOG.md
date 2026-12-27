@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.7.0 - 2026-12-27
+
+- Piper keeps only its clear voices: Meera, Arjun and Jahnavi. Revathi, Bhavani, Lakshmi, Parvathy, Anjali
+  and Nandini are removed, and setup downloads 77 MB less
+
 ## 1.6.0 - 2026-12-27
 
 - Jahnavi for Piper: a copy of the Maya 2 voice, trained on speech made with Maya. She appears in the list
