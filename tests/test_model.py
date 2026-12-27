@@ -6,7 +6,6 @@ import socket
 from pathlib import Path
 from typing import Any
 
-import mlx.core as mx
 import numpy as np
 import pytest
 
@@ -31,8 +30,8 @@ def test_real_speech_is_made_without_the_internet(
     engine_id: str, voice: str, mood: str, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     engines = {e.id: e for e in create_engines(PROJECT_ROOT / "models")}
-    engine = engines[engine_id]
-    if not engine.is_installed:
+    engine = engines.get(engine_id)
+    if engine is None or not engine.is_installed:
         pytest.skip("The model is not downloaded")
     if voice not in {v.id for v in engine.voices}:
         pytest.skip("The files of this voice are not here")
@@ -53,6 +52,7 @@ def test_real_speech_is_made_without_the_internet(
 
 def test_maya_gives_the_same_predictions_for_many_texts_as_for_one() -> None:
     """Texts of different length share each step, until one of them ends."""
+    mx = pytest.importorskip("mlx.core", reason="needs an Apple chip")
     engine = MayaEngine(PROJECT_ROOT / "models")
     if not engine.is_installed:
         pytest.skip("The model is not downloaded")

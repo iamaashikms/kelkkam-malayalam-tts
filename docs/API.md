@@ -1,6 +1,6 @@
 # Malayalam TTS API
 
-While the app runs, any program on the same Mac can turn Malayalam text into speech over HTTP: scripts,
+While the app runs, any program on the same computer can turn Malayalam text into speech over HTTP: scripts,
 video tools, n8n, Shortcuts or your own app. No key, no account, no limits, no cost.
 
 | | |
@@ -8,7 +8,7 @@ video tools, n8n, Shortcuts or your own app. No key, no account, no limits, no c
 | Base address | `http://127.0.0.1:4740` (change the port with `MTTS_PORT`) |
 | Requests | JSON, with the header `Content-Type: application/json` |
 | Machine-readable description | `http://127.0.0.1:4740/openapi.json` (OpenAPI 3) |
-| Start without a browser window | `./start.sh --no-browser` |
+| Start without a browser window | `./start.sh --no-browser`, on Windows `start.bat --no-browser` |
 
 **Contents:** [Quick start](#quick-start) · [Python](#python) · [JavaScript](#javascript) ·
 [Endpoints](#endpoints) · [Errors](#errors) · [Good to know](#good-to-know)
@@ -122,7 +122,7 @@ Ask this first: it gives the exact ids to use, and tells which engines are insta
     {
       "id": "piper",
       "label": "Piper",
-      "description": "Very fast and light. Good for drafts and older Macs; sounds plainer.",
+      "description": "Very fast and light. Good for drafts and older computers; sounds plainer.",
       "installed": true,
       "voices": [{"id": "meera", "label": "Meera – woman, clear reader"}],
       "moods": []
@@ -254,6 +254,6 @@ A job that starts well and fails later answers `200` with `"status": "failed"` a
 - Jobs run one after another. You can send several at once: they wait as `queued`.
 - The first job of an engine takes a few seconds longer, while the voice loads. Changing engines loads
   again, so group your jobs by engine.
-- The server accepts connections from this Mac only and has no login. Do not make it reachable from a
+- The server accepts connections from this computer only and has no login. Do not make it reachable from a
   network. Web pages from other addresses cannot call it, by design.
 - Jobs are forgotten when the app stops. Finished recordings stay.

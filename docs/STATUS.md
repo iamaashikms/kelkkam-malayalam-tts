@@ -1,6 +1,6 @@
 # Project status
 
-Version 2.0.0, 27 December 2026. It has three engines, sound settings and a named list of generated audio; see the [roadmap](ROADMAP.md).
+Version 2.1.0, 27 December 2026. It has three engines, sound settings and a named list of generated audio; see the [roadmap](ROADMAP.md).
 
 | Check | Result |
 |---|---|
@@ -8,6 +8,7 @@ Version 2.0.0, 27 December 2026. It has three engines, sound settings and a name
 | Long text (2,000 characters, 16 parts) | All parts present and in order; 5.2% characters differ in transcription |
 | Very long text (68 parts) | 11 min 22 s of audio in 7 min 18 s, after a forced crash at part 3; it continued from there. All parts in order; 2.4% characters differ in transcription |
 | Clean installation | Works from a fresh clone. The model files were copied, and setup repaired two that were removed on purpose |
+| Windows and Linux | GitHub's machines (Windows Server 2025, Ubuntu 24.04) install the app with `start.bat` or `start.sh`, make speech with Piper, change its sound and delete it. Length and rhythm match the Mac's audio |
 | Offline | Converted with all network access blocked by macOS |
 | Memory | 3.7 GB for the app during a long conversion, constant |
 | Speed (M4 Pro) | Maya 2: 8 to 9x real time for 100 s of speech or more, 5x for 43 s, 2x for a single part (plugged in). Svara: 0.74x. Piper: about 54x |
@@ -24,6 +25,8 @@ Version 2.0.0, 27 December 2026. It has three engines, sound settings and a name
 - Safari and Firefox (tested in a Chromium browser)
 - How natural Svara's moods and the Piper voices sound to a Malayalam speaker
 - Long conversions (over a minute) with Svara, and Svara on a 16 GB Mac
+- Windows 10 and 11 on a home computer, the `winget` line, double-clicking `start.bat`, and Linux systems
+  other than Ubuntu: only GitHub's machines were used, without a person listening
 - Setup on a new Mac by following the README from the start; Svara through `./scripts/setup.sh svara` was
   only checked with the files already present
 - How natural each of the ten Maya voices sounds: the owner listened to samples and approved them on

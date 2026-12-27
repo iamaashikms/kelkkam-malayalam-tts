@@ -7,13 +7,44 @@ permissions:
   contents: read
 jobs:
   checks:
-    runs-on: macos-15
-    timeout-minutes: 20
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {os: macos-15, python: "3.12", ffmpeg: brew install ffmpeg}
+          - {os: windows-2025, python: "3.12", ffmpeg: choco install ffmpeg --no-progress -y}
+          - {os: ubuntu-24.04, python: "3.12", ffmpeg: sudo apt-get update && sudo apt-get install -y ffmpeg}
+          - {os: ubuntu-24.04, python: "3.14", ffmpeg: sudo apt-get update && sudo apt-get install -y ffmpeg}
+    name: ${{ matrix.os }}, Python ${{ matrix.python }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 25
+    defaults:
+      run:
+        shell: bash
+        working-directory: മഴ app
+    env:
+      PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - run: brew install ffmpeg python@3.12
-      - run: python3.12 -m venv .venv && .venv/bin/python -m pip install --quiet uv==0.14.0
-      - run: .venv/bin/uv sync --locked --inexact --quiet
-      - run: ./scripts/check.sh
+          path: മഴ app # a space and Malayalam letters, as in some people's user names
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: ${{ matrix.ffmpeg }}
+      # Like a new user: only start.sh or start.bat. Not on the Mac, where it would download 4 GB.
+      - if: runner.os != 'macOS'
+        run: python scripts/try_install.py results
+      - if: runner.os != 'macOS'
+        uses: actions/upload-artifact@v5
+        with:
+          name: speech-${{ matrix.os }}-${{ matrix.python }}
+          path: മഴ app/results/*.wav
+          retention-days: 7
+      - run: |
+          test -d .venv || python -m venv .venv
+          python=.venv/bin/python; test -d .venv/Scripts && python=.venv/Scripts/python.exe
+          $python -m pip install --quiet uv==0.14.0
+          $python -m uv sync --locked --inexact --quiet --python $python
+      - run: ./scripts/check.sh ${{ runner.os != 'macOS' && '--model' || '' }}
