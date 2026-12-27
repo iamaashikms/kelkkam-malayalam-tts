@@ -1,8 +1,11 @@
 [project]
 name = "malayalam-tts"
-version = "1.7.0"
-description = "Fully local Malayalam text-to-speech for Apple Silicon Macs"
+version = "2.0.0"
+description = "Kelkkam: free, offline Malayalam text to speech (TTS) for Apple Silicon Macs, with a local API"
 readme = "README.md"
+license = "GPL-3.0-or-later"
+license-files = ["LICENSE"]
+keywords = ["malayalam", "text-to-speech", "tts", "speech-synthesis", "offline", "apple-silicon", "mlx"]
 requires-python = ">=3.11,<3.14"
 dependencies = [
     "fastapi>=0.115,<1",
@@ -15,6 +18,11 @@ dependencies = [
     "tokenizers>=0.21",
     "uvicorn>=0.34,<1",
 ]
+
+[project.urls]
+Homepage = "https://github.com/iamaashikms/kelkkam-malayalam-tts"
+Documentation = "https://github.com/iamaashikms/kelkkam-malayalam-tts/blob/main/docs/USER_GUIDE.md"
+Issues = "https://github.com/iamaashikms/kelkkam-malayalam-tts/issues"
 
 [dependency-groups]
 dev = ["httpx2>=2,<3", "mypy>=1.15,<3", "pytest>=9,<10", "pytest-cov>=6", "ruff>=0.11"]
