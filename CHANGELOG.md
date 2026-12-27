@@ -1,5 +1,17 @@
 # Changelog
 
+## 2.0.0 - 2026-12-27
+
+First version prepared for the public.
+
+- New name: Kelkkam (കേൾക്കാം). New address: `kelkkam-malayalam-tts`
+- Free software under the GNU General Public License v3.0
+- Setup also downloads Jahnavi for Piper
+- A stopped voice download continues where it was. Before, the largest file started again. Setup checks every
+  voice file by its hash and replaces damaged ones
+- Installing takes three lines: the first start runs the setup by itself
+- New API guide and user guide. The project documents are now in `docs`
+
 ## 1.7.0 - 2026-12-27
 
 - Piper keeps only its clear voices: Meera, Arjun and Jahnavi. Revathi, Bhavani, Lakshmi, Parvathy, Anjali

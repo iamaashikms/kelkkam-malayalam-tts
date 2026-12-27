@@ -18,10 +18,19 @@ VOICES = (
     Voice("meera", "Meera – woman, clear reader"),
     Voice("arjun", "Arjun – man, clear reader"),
 )
-# Trained by us on speech made with Maya 2 (DECISIONS/0007).
+# Trained by us on speech made with Maya 2 (docs/decisions/0007).
 # A voice is offered only when its files are here.
 TRAINED_VOICES = (Voice("jahnavi", "Jahnavi – woman, Maya 2 copy"),)
 TRAINED_FOLDER = "piper-trained"
+TRAINED_FILES_URL = (
+    "https://github.com/iamaashikms/kelkkam-malayalam-tts/releases/download/voices-1"
+)
+TRAINED_FILES = {  # name: SHA-256
+    "ml_IN-jahnavi-medium.onnx": "13f42a7827d49aa494a1e8de4eaacb6560f2661685b15ec6c9ad521c1db944f7",
+    "ml_IN-jahnavi-medium.onnx.json": (
+        "255aeb526e2d96923117b471d45be668c106b9a962d9a5f34402781c0414deb6"
+    ),
+}
 
 
 def _model_path(name: str) -> str:

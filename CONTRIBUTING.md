@@ -1,20 +1,32 @@
-# Working on this project
+# Contributing
 
-Three branches are permanent and must never be deleted:
+Thank you for helping. You do not need to program: reports from Malayalam speakers are just as useful.
 
-- `main`: stable releases
-- `feature`: finished features, integrated
-- `testing`: integration and regression testing of what is in `feature`
+- **A word sounds wrong?** Open an [issue](https://github.com/iamaashikms/kelkkam-malayalam-tts/issues) with
+  the text, the engine and the voice.
+- **Something fails?** Add what you did, the message you saw, your Mac model and its memory.
+- **An idea?** Describe what you want to do, not only the feature.
 
-For each change:
+## Changing the code
 
-1. Branch from `feature`: `git switch -c feat/short-name feature` (or `fix/`, `docs/`, `test/`).
-2. Build it with tests. Run `./scripts/check.sh`.
-3. Open a pull request into `feature`, review it, merge it, delete the temporary branch.
-4. Open a pull request from `feature` into `testing`. There, run `./scripts/check.sh --model` and try
-   the app by hand.
-5. When everything passes, update `CHANGELOG.md` and open a pull request from `feature` into `main`.
+```bash
+./scripts/setup.sh              # includes the developer tools
+./scripts/check.sh              # formatting, lint, types, tests
+./scripts/check.sh --model      # also tests every installed engine with its real voice
+.venv/bin/python -m scripts.benchmark   # speed and memory of Maya on your Mac
+```
 
-Merge with merge commits, not squash, so the permanent branches keep a shared history.
-Commit messages: `feat:`, `fix:`, `test:`, `docs:`, `chore:`.
-Never commit models, audio or secrets.
+1. Fork the project and branch from `feature`, for example `fix/short-name`.
+2. Make the change with a test. Read the [architecture](docs/ARCHITECTURE.md) first; larger choices are
+   explained in [docs/decisions](docs/decisions).
+3. Run `./scripts/check.sh` and open a pull request into `feature`.
+
+Never commit models, audio or secrets. Commit messages start with `feat:`, `fix:`, `test:`, `docs:` or
+`chore:`. Your contribution is published under the project's licence, GPL-3.0-or-later.
+
+## For maintainers
+
+Three branches are permanent and must never be deleted: `main` (stable releases), `feature` (finished
+features) and `testing` (the same, being tested). Merge `feature` into `testing`, run
+`./scripts/check.sh --model` and try the app by hand. Then update the changelog and open a pull request
+from `feature` into `main`. Use merge commits, not squash, so that the branches keep a shared history.

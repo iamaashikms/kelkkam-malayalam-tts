@@ -16,4 +16,4 @@ sentences at once, none longer than 7.3 seconds, and memory cleared when it pass
 because 2.16 no longer has a function the trainer uses.
 
 **Consequences.** One night for each voice. The training folder is outside this repository. The voice file
-(63 MB) is not in Git and not yet in the setup download, so for now only the owner's Mac has it.
+(63 MB) is not in Git: it belongs to the release `voices-1`, and the setup downloads it and checks its hash.
