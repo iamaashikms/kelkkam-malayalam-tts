@@ -218,7 +218,7 @@ This app stands on the work of these projects. Thank you to everyone who made th
 | [MLX](https://github.com/ml-explore/mlx) (Apple) and [mlx-audio](https://github.com/Blaizzy/mlx-audio) | Running Maya 2 and Svara on the Mac's graphics chip | MIT |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) (Open Home Foundation), with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | Running the Piper voices; letters to speech sounds | GPL-3.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) (Microsoft) | Running Piper's neural network | MIT |
-| [Tokenizers](https://github.com/huggingface/tokenizers) and [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Preparing text for Svara; downloading the models | Apache-2.0 |
+| [Tokenizers](https://github.com/huggingface/tokenizers) and [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Preparing text for Svara; finding and checking the model files | Apache-2.0 |
 | [FFmpeg](https://ffmpeg.org) | Speed, pitch, tone, MP3 and M4A. Installed separately | [LGPL or GPL](https://ffmpeg.org/legal.html) |
 | [NumPy](https://numpy.org), [SoundFile](https://github.com/bastibe/python-soundfile) and [libsndfile](https://github.com/libsndfile/libsndfile) | Checking and joining audio | BSD-3-Clause; libsndfile LGPL-2.1 |
 | [FastAPI](https://github.com/fastapi/fastapi) and [Uvicorn](https://github.com/Kludex/uvicorn) | The local web server | MIT; BSD-3-Clause |

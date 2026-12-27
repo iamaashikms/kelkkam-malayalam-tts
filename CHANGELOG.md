@@ -7,6 +7,8 @@ First version prepared for the public.
 - New name: Kelkkam (കേൾക്കാം). New address: `kelkkam-malayalam-tts`
 - Free software under the GNU General Public License v3.0
 - Setup also downloads Jahnavi for Piper
+- A stopped voice download continues where it was. Before, the largest file started again. Setup checks every
+  voice file by its hash and replaces damaged ones
 - Installing takes three lines: the first start runs the setup by itself
 - New API guide and user guide. The project documents are now in `docs`
 
