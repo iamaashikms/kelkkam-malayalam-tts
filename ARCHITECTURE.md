@@ -28,7 +28,7 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
 |---|---|---|
 | `maya.py` | graphics chip (MLX) | Qwen3-based model → Mimi codec |
 | `svara.py` | graphics chip (MLX) | Llama-based model → SNAC codec; a tag after the text sets the mood |
-| `piper.py` | processor (ONNX Runtime) | eSpeak NG phonemes → VITS network |
+| `piper.py` | processor (ONNX Runtime) | eSpeak NG phonemes → VITS network. Also offers voices we trained, when their files are in `models/piper-trained` |
 
 ## How a conversion works
 

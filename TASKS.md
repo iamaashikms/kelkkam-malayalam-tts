@@ -14,10 +14,12 @@
 - [x] Version 1.4.0: Maya reads 12 parts at once
 - [x] Version 1.5.0: six more women for Piper
 - [x] Version 1.5.1: `./start.sh` for VS Code and other terminals
+- [x] Version 1.6.0: Jahnavi for Piper, trained in one night; the owner approved the samples (2026-12-27)
 
 ## Open
 
-- [ ] Piper copies of Maya's five women (requested 2026-12-26): measure the training time on this Mac first
+- [ ] Train Charvi, Malini, Vaidehi and Ahana for Piper, one night each (see DECISIONS/0007)
+- [ ] Decide where the trained voice files are kept, so that the setup can download them
 - [ ] The owner listens to the Svara moods and the Piper voices
 - [ ] The owner chooses a licence, and whether to make the repository public
 
