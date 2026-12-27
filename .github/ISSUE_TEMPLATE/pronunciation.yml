@@ -1,0 +1,13 @@
+name: A word or sentence sounds wrong
+description: Help improve the Malayalam
+labels: [pronunciation]
+body:
+  - type: textarea
+    attributes: {label: Text, description: The exact text you converted}
+    validations: {required: true}
+  - type: input
+    attributes: {label: Engine and voice, placeholder: "Maya 2, Jahnavi"}
+    validations: {required: true}
+  - type: textarea
+    attributes: {label: What you heard, and what is right}
+    validations: {required: true}

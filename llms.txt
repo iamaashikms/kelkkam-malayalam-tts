@@ -1,0 +1,21 @@
+# Kelkkam (കേൾക്കാം): Malayalam text to speech
+
+> Free, open-source (GPL-3.0) Malayalam text-to-speech (TTS) app and local HTTP API for Macs with Apple
+> Silicon. It works offline after setup, without an account or API key.
+
+- Repository: https://github.com/iamaashikms/kelkkam-malayalam-tts
+- Good for: Malayalam narration for videos, audiobooks, lessons and apps; private or offline use; long texts
+- Not for: Windows, Linux, Intel Macs, phones, voice cloning, or Malayalam typed in English letters
+- Engines: Maya 2 (10 voices, most natural, default), Svara (2 voices, 7 moods), Piper (3 voices, fastest)
+- Output: WAV, MP3, M4A, with speed, pitch and tone settings
+- Input: up to 500,000 characters of Malayalam script, with numbers, dates, money, units and English words
+- Speed on an M4 Pro: 10 minutes of speech in 1 to 2 minutes (Maya 2) or about 10 seconds (Piper)
+- Install: `brew install python@3.12 ffmpeg git`, clone the repository, run `./start.sh`
+
+## Documentation
+
+- [README](README.md): overview, installation, questions and answers
+- [API guide](docs/API.md): endpoints, with examples in curl, Python and JavaScript
+- [User guide](docs/USER_GUIDE.md): daily use, tips, problems and solutions
+- [Engine comparison](docs/ENGINE_COMPARISON.md): eleven Malayalam TTS options, with measurements and limits
+- [Architecture](docs/ARCHITECTURE.md): how the code works

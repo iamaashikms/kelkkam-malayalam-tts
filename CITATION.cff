@@ -1,0 +1,14 @@
+cff-version: 1.2.0
+message: If you use this software, please cite it.
+title: "Kelkkam: Malayalam text to speech for Mac"
+type: software
+authors:
+  - alias: iamaashikms
+version: 2.0.0
+date-released: 2026-12-27
+license: GPL-3.0-or-later
+repository-code: https://github.com/iamaashikms/kelkkam-malayalam-tts
+abstract: >-
+  A free, open-source and offline Malayalam text-to-speech app and local API for Macs with Apple Silicon,
+  with three engines (Maya 2, Svara and Piper) and 15 voices.
+keywords: [malayalam, text-to-speech, tts, speech-synthesis, offline, apple-silicon, mlx]

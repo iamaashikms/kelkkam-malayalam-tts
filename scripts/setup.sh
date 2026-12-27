@@ -40,5 +40,6 @@ echo "→ Preparing the Python environment (.venv)"
 
 echo "→ Preparing the speech models (3.8 GB the first time)"
 .venv/bin/python -m scripts.download_models ${engines[@]+"${engines[@]}"}
+touch models/.ready
 
-echo "✓ Ready. Double-click 'Start Malayalam TTS.command' to open the app."
+echo "✓ Ready. To open the app, double-click 'Start Malayalam TTS.command' or run ./start.sh"
