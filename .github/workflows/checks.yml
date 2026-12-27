@@ -13,8 +13,8 @@ jobs:
         include:
           - {os: macos-15, python: "3.12", ffmpeg: brew install ffmpeg}
           - {os: windows-2025, python: "3.12", ffmpeg: choco install ffmpeg --no-progress -y}
-          - {os: ubuntu-24.04, python: "3.12", ffmpeg: sudo apt-get install -y ffmpeg}
-          - {os: ubuntu-24.04, python: "3.14", ffmpeg: sudo apt-get install -y ffmpeg}
+          - {os: ubuntu-24.04, python: "3.12", ffmpeg: sudo apt-get update && sudo apt-get install -y ffmpeg}
+          - {os: ubuntu-24.04, python: "3.14", ffmpeg: sudo apt-get update && sudo apt-get install -y ffmpeg}
     name: ${{ matrix.os }}, Python ${{ matrix.python }}
     runs-on: ${{ matrix.os }}
     timeout-minutes: 25
@@ -24,10 +24,10 @@ jobs:
     env:
       PYTHONUTF8: "1"
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v5
         with:
           persist-credentials: false
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
       - run: ${{ matrix.ffmpeg }}

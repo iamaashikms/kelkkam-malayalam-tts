@@ -4,8 +4,8 @@ For installing, see the [README](../README.md#install).
 
 ## Use it
 
-1. In Finder, open the `kelkkam-malayalam-tts` folder and double-click **Start Malayalam TTS.command**. A
-   Terminal window opens, then the app appears in your browser.
+1. Open the `kelkkam-malayalam-tts` folder and double-click **Start Malayalam TTS.command**
+   (on Windows **start.bat**, on Linux run `./start.sh`). A Terminal window opens, then the app appears in your browser.
 2. Paste your text and choose an engine and a voice.
 3. Press **Convert to Speech**. The first time takes a few seconds longer, while the voice loads.
 4. Listen, adjust the sound if you like, then download the MP3, WAV or M4A.
@@ -20,6 +20,8 @@ and run:
 ```bash
 ./start.sh
 ```
+
+On Windows, write `.\start.bat` instead of `./start.sh`, here and below.
 
 The app opens in your browser. If the terminal is in another folder, go to the app's folder first, for
 example with `cd ~/kelkkam-malayalam-tts`.
@@ -68,13 +70,17 @@ pitch, or a speed under 0.7×, the voice starts to sound artificial. **Reset sou
 
 | Problem | What to do |
 |---|---|
-| `command not found: brew` | Finish step 1: run the lines Homebrew showed under "Next steps", then open a new Terminal window |
-| "This app needs a Mac with an Apple chip" | The app cannot run on this computer |
-| "No voice engine is installed yet" | Run `./scripts/setup.sh` in the app's folder, then start the app again |
-| An engine says "(not installed)" | Run `./scripts/setup.sh` for Piper, or `./scripts/setup.sh svara` for Svara, then restart the app |
+| `command not found: brew` | Finish installing Homebrew: run the lines Homebrew showed under "Next steps", then open a new Terminal window |
+| "On a Mac, this app needs an Apple chip" | The app does not run on Intel Macs |
+| Maya 2 and Svara are not in the list | They need a Mac with an Apple chip. Windows and Linux have Piper |
+| Windows: "Python is missing" | Run `winget install Python.Python.3.12`, then open `start.bat` again |
+| Windows: "Windows protected your PC" | Choose **More info > Run anyway**. Windows shows this for files without a paid signature |
+| Linux: "Part of Python is missing" | Run `sudo apt install python3-venv`, then `./start.sh` again |
+| "No voice engine is installed yet" | Run the setup: `./scripts/setup.sh` in the app's folder, on Windows `.\start.bat --setup` |
+| An engine says "(not installed)" | Run the setup for Piper, or `./scripts/setup.sh svara` for Svara, then restart the app |
 | "could not be loaded" | Close other large apps. If it keeps failing, run the setup again to repair the files |
-| Only WAV, and the sound controls are grey | Install FFmpeg with `brew install ffmpeg`, then restart the app |
-| "Port 4740 is used by another app" | Start with another port: `MTTS_PORT=4750 ./start.sh` |
+| Only WAV, and the sound controls are grey | Install FFmpeg, then restart the app. Mac: `brew install ffmpeg`. Windows: `winget install Gyan.FFmpeg`. Linux: `sudo apt install ffmpeg` |
+| "Port 4740 is used by another app" | Start with [another port](#settings) |
 | macOS refuses to open the `.command` file | Open System Settings > Privacy & Security, scroll down and click **Open Anyway** |
 | "This part could not be read aloud correctly" | Check that part for unusual symbols, then press Convert again; finished parts are reused |
 | Conversion is slow | Connect the charger, turn off Low Power Mode, or use Piper |
@@ -82,7 +88,8 @@ pitch, or a speed under 0.7×, the voice starts to sound artificial. **Reset sou
 
 ## Settings
 
-Set these in front of the start command, for example `MTTS_PORT=4750 ./start.sh`.
+Set these in front of the start command, for example `MTTS_PORT=4750 ./start.sh`. In PowerShell:
+`$env:MTTS_PORT=4750; .\start.bat`.
 
 | Setting | Normal value | Meaning |
 |---|---|---|

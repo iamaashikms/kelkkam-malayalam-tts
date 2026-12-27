@@ -4,7 +4,7 @@ Thank you for helping. You do not need to program: reports from Malayalam speake
 
 - **A word sounds wrong?** Open an [issue](https://github.com/iamaashikms/kelkkam-malayalam-tts/issues) with
   the text, the engine and the voice.
-- **Something fails?** Add what you did, the message you saw, your Mac model and its memory.
+- **Something fails?** Add what you did, the message you saw, your computer and its memory.
 - **An idea?** Describe what you want to do, not only the feature.
 
 ## Changing the code
@@ -13,6 +13,7 @@ Thank you for helping. You do not need to program: reports from Malayalam speake
 ./scripts/setup.sh              # includes the developer tools
 ./scripts/check.sh              # formatting, lint, types, tests
 ./scripts/check.sh --model      # also tests every installed engine with its real voice
+python3 scripts/try_install.py results  # installs and uses the app like a new user
 .venv/bin/python -m scripts.benchmark   # speed and memory of Maya on your Mac
 ```
 
@@ -20,6 +21,9 @@ Thank you for helping. You do not need to program: reports from Malayalam speake
 2. Make the change with a test. Read the [architecture](docs/ARCHITECTURE.md) first; larger choices are
    explained in [docs/decisions](docs/decisions).
 3. Run `./scripts/check.sh` and open a pull request into `feature`.
+
+On Windows, run the setup with `py scripts\setup.py`, and `check.sh` in Git Bash. Every pull request is
+tested on a Mac, Windows and Linux.
 
 Never commit models, audio or secrets. Commit messages start with `feat:`, `fix:`, `test:`, `docs:` or
 `chore:`. Your contribution is published under the project's licence, GPL-3.0-or-later.
