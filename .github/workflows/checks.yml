@@ -21,12 +21,14 @@ jobs:
     defaults:
       run:
         shell: bash
+        working-directory: മഴ app
     env:
       PYTHONUTF8: "1"
     steps:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+          path: മഴ app # a space and Malayalam letters, as in some people's user names
       - uses: actions/setup-python@v6
         with:
           python-version: ${{ matrix.python }}
@@ -35,14 +37,14 @@ jobs:
       - if: runner.os != 'macOS'
         run: python scripts/try_install.py results
       - if: runner.os != 'macOS'
-        uses: actions/upload-artifact@v4
+        uses: actions/upload-artifact@v5
         with:
           name: speech-${{ matrix.os }}-${{ matrix.python }}
-          path: results
+          path: മഴ app/results/*.wav
           retention-days: 7
       - run: |
           test -d .venv || python -m venv .venv
-          python=.venv/bin/python; test -d .venv/Scripts && python=.venv/Scripts/python
+          python=.venv/bin/python; test -d .venv/Scripts && python=.venv/Scripts/python.exe
           $python -m pip install --quiet uv==0.14.0
           $python -m uv sync --locked --inexact --quiet --python $python
       - run: ./scripts/check.sh ${{ runner.os != 'macOS' && '--model' || '' }}
