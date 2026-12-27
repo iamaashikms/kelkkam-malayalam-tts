@@ -53,7 +53,7 @@ _SENTENCE_SILENCE = 0.35
 class PiperEngine(OneAtATime):
     id = "piper"
     label = "Piper"
-    description = "Very fast and light. Good for drafts and older Macs; sounds plainer."
+    description = "Very fast and light. Good for drafts and older computers; sounds plainer."
     name = f"piper-{PIPER_VOICES.revision[:8]}"
     sample_rate = 22_050
     moods: tuple[Mood, ...] = ()
@@ -85,7 +85,7 @@ class PiperEngine(OneAtATime):
         if self._loaded:
             return
         if not self.is_installed:
-            raise ModelLoadError("Piper is not installed yet. Run ./scripts/setup.sh to add it.")
+            raise ModelLoadError("Piper is not installed yet. Run the setup to add it.")
         try:
             from piper_tts import PiperVoice
 
@@ -97,7 +97,7 @@ class PiperEngine(OneAtATime):
         except Exception as error:
             logger.exception("Could not load Piper")
             raise ModelLoadError(
-                "Piper could not be loaded. Run ./scripts/setup.sh to repair it."
+                "Piper could not be loaded. Run the setup again to repair it."
             ) from error
 
     def unload(self) -> None:

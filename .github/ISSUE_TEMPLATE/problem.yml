@@ -6,7 +6,7 @@ body:
     attributes: {label: What did you do, and what happened?, description: Include the message you saw}
     validations: {required: true}
   - type: input
-    attributes: {label: Mac model and memory, placeholder: "MacBook Air M2, 16 GB"}
+    attributes: {label: Computer and memory, placeholder: "MacBook Air M2, 16 GB"}
     validations: {required: true}
   - type: input
-    attributes: {label: macOS version}
+    attributes: {label: "System and version (macOS, Windows or Linux)"}

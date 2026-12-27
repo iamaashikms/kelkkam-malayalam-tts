@@ -15,6 +15,9 @@ from app.services.naming import automatic_name, clean_name, file_name
         ("line\nbreak\u202e\x00", "line break"),
         ("അവന്\u200d", "അവന്\u200d"),  # older spelling that needs its invisible joiner
         ("???", ""),
+        ("Aux", "audio Aux"),  # Windows keeps these names for itself
+        ("con.1", "audio con.1"),
+        ("console", "console"),
         (" . ", ""),
     ],
 )

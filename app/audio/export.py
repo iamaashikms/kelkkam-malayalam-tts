@@ -3,9 +3,12 @@
 from __future__ import annotations
 
 import logging
+import os
 import shutil
 import subprocess
+import sys
 import threading
+import time
 from pathlib import Path
 
 import soundfile as sf
@@ -25,9 +28,21 @@ _ENCODERS = {
 }
 
 
+# Where installers put FFmpeg when PATH does not know it yet: apps started from Finder do not get
+# Homebrew's folder, and Windows windows opened before the installation do not get winget's.
+_FFMPEG_FOLDERS = os.pathsep.join(
+    ["/opt/homebrew/bin", "/usr/local/bin"]
+    if sys.platform != "win32"
+    else [os.path.expandvars(r"%LOCALAPPDATA%\Microsoft\WinGet\Links")]
+)
+FFMPEG_INSTALL = {
+    "darwin": "brew install ffmpeg",
+    "win32": "winget install Gyan.FFmpeg",
+}.get(sys.platform, "sudo apt install ffmpeg")
+
+
 def ffmpeg_path() -> str | None:
-    # Apps started from Finder do not get Homebrew's folder in PATH.
-    return shutil.which("ffmpeg") or shutil.which("ffmpeg", path="/opt/homebrew/bin:/usr/local/bin")
+    return shutil.which("ffmpeg") or shutil.which("ffmpeg", path=_FFMPEG_FOLDERS)
 
 
 def export(wav: Path, audio_format: str, sound: Sound = Sound()) -> Path:  # noqa: B008 - immutable
@@ -51,14 +66,24 @@ def delete_audio(wav: Path) -> None:
     """Delete a recording with every format and sound made from it."""
     with _lock:
         for path in [*(wav.with_suffix(f".{f}") for f in MEDIA_TYPES), *_changed_sounds(wav)]:
-            path.unlink(missing_ok=True)
+            _remove(path)
+
+
+def _remove(path: Path) -> None:
+    """Windows refuses to delete a file that is being sent to the browser: wait for it briefly."""
+    for _ in range(20):
+        try:
+            return path.unlink(missing_ok=True)
+        except PermissionError:
+            time.sleep(0.1)
+    logger.warning("%s is still in use. It will be deleted when the page is refreshed.", path.name)
 
 
 def _remove_other_sounds(wav: Path, sound: Sound) -> None:
     """Keep one changed sound per conversion: trying many on a long text would fill the disk."""
     for path in _changed_sounds(wav):
         if not path.name.startswith(f"{wav.stem}~{sound.tag}."):
-            path.unlink(missing_ok=True)
+            _remove(path)
 
 
 def _changed_sounds(wav: Path) -> list[Path]:
@@ -71,7 +96,7 @@ def _encode(wav: Path, destination: Path, audio_format: str, sound: Sound) -> No
     if ffmpeg is None:
         raise AudioProcessingError(
             "FFmpeg is needed for MP3 and M4A files and for the sound settings. Install it with "
-            "'brew install ffmpeg', or download the WAV file with the normal sound."
+            f"'{FFMPEG_INSTALL}', or download the WAV file with the normal sound."
         )
     partial = destination.with_suffix(f".{audio_format}.part")
     try:

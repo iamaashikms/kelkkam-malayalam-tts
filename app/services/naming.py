@@ -7,6 +7,7 @@ import unicodedata
 
 # Not allowed in file names on a Mac or Windows. "~" marks the files made from a recording.
 _FORBIDDEN = re.compile(r'[/\\:*?"<>|~]')
+_RESERVED = re.compile(r"(con|prn|aux|nul|com\d|lpt\d)(\..*)?", re.IGNORECASE)  # by Windows
 _JOINERS = "\u200c\u200d"  # invisible, but part of Malayalam spelling
 _MAX_BYTES = 150  # macOS allows 255 for the whole file name; a Malayalam letter needs 3
 
@@ -15,7 +16,8 @@ def clean_name(name: str) -> str:
     """Make a safe file name, or "" when nothing is left. Cleaning twice changes nothing."""
     name = " ".join(name.split())
     name = "".join(c for c in name if c in _JOINERS or unicodedata.category(c)[0] != "C")
-    return unicodedata.normalize("NFC", _FORBIDDEN.sub("_", name)).strip(" ._")
+    name = unicodedata.normalize("NFC", _FORBIDDEN.sub("_", name)).strip(" ._")
+    return f"audio {name}" if _RESERVED.fullmatch(name) else name
 
 
 def file_name(name: str, text: str, voice: str) -> str:

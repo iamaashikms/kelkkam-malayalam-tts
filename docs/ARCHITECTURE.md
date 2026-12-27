@@ -26,8 +26,8 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
 
 | Engine | Runs on | Model → sound |
 |---|---|---|
-| `maya.py` | graphics chip (MLX) | Qwen3-based model → Mimi codec |
-| `svara.py` | graphics chip (MLX) | Llama-based model → SNAC codec; a tag after the text sets the mood |
+| `maya.py` | graphics chip (MLX), Apple only | Qwen3-based model → Mimi codec |
+| `svara.py` | graphics chip (MLX), Apple only | Llama-based model → SNAC codec; a tag after the text sets the mood |
 | `piper.py` | processor (ONNX Runtime) | eSpeak NG phonemes → VITS network. Also offers voices we trained, when their files are in `models/piper-trained` |
 
 ## How a conversion works
@@ -59,6 +59,11 @@ Browser page ──► app/ui/server.py ──► app/services/jobs.py ──►
   browser does by itself (`document.wasDiscarded`) are ignored.
 - **Pinned versions.** `mlx-audio` is pinned exactly because `maya.py` sets a private attribute to
   load the codec from `models/`. Model files are pinned by commit in each adapter.
+- **Other systems.** `registry.py` offers Maya and Svara only on Apple chips, and `pyproject.toml` installs
+  MLX only there. `app/engines/maya_numbers` is an unchanged copy of the number rules from mlx-audio, so
+  that Piper reads numbers everywhere; a test on the Mac compares it with the original.
+- **Windows** refuses to delete open files: `export.py` waits briefly, then leaves the file for the next
+  refresh. `setup.sh` and `start.bat` only find Python; `scripts/setup.py` does the work on every system.
 - **Security.** The server listens on 127.0.0.1 only, refuses other host names (DNS rebinding), and
   accepts JSON only, so other websites cannot start conversions. A strict content policy blocks
   outside scripts. There is no login: do not expose the port to a network.

@@ -1,5 +1,13 @@
 # Changelog
 
+## 2.1.0 - 2026-12-27
+
+- Kelkkam runs on Windows 10 and 11 and on Linux, with Piper's three voices. Maya 2 and Svara still need a
+  Mac with an Apple chip
+- Windows: double-click `start.bat`. The first start installs everything
+- Python 3.14 also works on Windows and Linux
+- Every change is now tested on a Mac, Windows and Linux; on the last two by installing the app like a new user
+
 ## 2.0.0 - 2026-12-27
 
 First version prepared for the public.

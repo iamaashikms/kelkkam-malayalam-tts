@@ -8,11 +8,15 @@ import numpy as np
 import pytest
 
 from app.core.errors import ModelLoadError, SynthesisError
+from app.engines import registry
 from app.engines.maya import drop_false_start
+from app.engines.maya_numbers import normalization
 from app.engines.piper import PIPER_VOICES, TRAINED_FOLDER, PiperEngine
-from app.engines.registry import create_engines
+from app.engines.registry import create_engines, has_apple_chip
 from app.engines.svara import SvaraEngine, to_frames, to_levels
 from tests.conftest import RATE, tone
+
+needs_apple_chip = pytest.mark.skipif(not has_apple_chip(), reason="needs an Apple chip")
 
 
 def test_engines_have_different_names_and_valid_choices(tmp_path: Path) -> None:
@@ -29,8 +33,24 @@ def test_a_missing_engine_says_how_to_add_it(tmp_path: Path) -> None:
     for engine in create_engines(tmp_path):
         assert not engine.is_installed
         engine.unload()  # harmless when nothing is loaded
-        with pytest.raises(ModelLoadError, match=r"setup\.sh"):
+        with pytest.raises(ModelLoadError, match="setup"):
             engine.load()
+
+
+def test_only_piper_is_offered_without_an_apple_chip(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(registry, "has_apple_chip", lambda: False)
+    assert [engine.id for engine in create_engines(tmp_path)] == ["piper"]
+
+
+@needs_apple_chip
+def test_the_copied_number_rules_are_those_of_mlx_audio() -> None:
+    from mlx_audio.tts.models.maya2 import normalization as original
+
+    ours, theirs = Path(normalization.__file__), Path(original.__file__)
+    for name in ("normalization.py", "normalization_data.json"):
+        assert ours.with_name(name).read_text("utf-8") == theirs.with_name(name).read_text("utf-8")
 
 
 def test_maya_false_starts_are_removed_but_speech_is_not() -> None:
@@ -109,7 +129,7 @@ def test_piper_failures_are_explained(piper: PiperEngine, monkeypatch: pytest.Mo
         raise ValueError("damaged file")
 
     monkeypatch.setattr("piper_tts.PiperVoice.load", fail)
-    with pytest.raises(ModelLoadError, match=r"setup\.sh"):
+    with pytest.raises(ModelLoadError, match="setup"):
         piper.load()
 
 
@@ -147,6 +167,7 @@ FRAME = [128266 + position * 4096 for position in range(7)]
 START, END = [128261, 128257], [128258]
 
 
+@needs_apple_chip
 def test_svara_reads_with_a_mood_and_stops_at_the_end_of_speech(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
@@ -161,6 +182,7 @@ def test_svara_reads_with_a_mood_and_stops_at_the_end_of_speech(
         engine.synthesize("മഴ.", "Malayalam (Male)", "sad", 1)
 
 
+@needs_apple_chip
 def test_svara_failures_are_explained(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     engine, parts = make_svara(tmp_path, monkeypatch, [*START, *END])
     with pytest.raises(SynthesisError, match="no audio"):

@@ -2,13 +2,13 @@
 
 # Kelkkam (കേൾക്കാം)
 
-**Malayalam text to speech (TTS) that runs entirely on your Mac.**<br>
+**Malayalam text to speech (TTS) that runs entirely on your computer.**<br>
 Free, open source and offline. No account, no API key, no limits.
 
 [![Checks](https://github.com/iamaashikms/kelkkam-malayalam-tts/actions/workflows/checks.yml/badge.svg)](https://github.com/iamaashikms/kelkkam-malayalam-tts/actions/workflows/checks.yml)
 [![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
-![Platform: macOS on Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-black)
-![Python 3.11 to 3.13](https://img.shields.io/badge/python-3.11%20to%203.13-blue)
+![Platforms: macOS, Windows and Linux](https://img.shields.io/badge/platform-macOS%20%7C%20Windows%20%7C%20Linux-black)
+![Python 3.11 to 3.14](https://img.shields.io/badge/python-3.11%20to%203.14-blue)
 
 [Install](#install) · [Voices](#voices-and-engines) · [API](docs/API.md) · [User guide](docs/USER_GUIDE.md) ·
 [Questions](#frequently-asked-questions) · [How it works](#what-happens-under-the-hood)
@@ -23,14 +23,15 @@ It suits YouTube and Reels narration, audiobooks, podcasts, lessons, reading alo
 Malayalam voice through a local [HTTP API](docs/API.md).
 
 > **മലയാളം ടെക്സ്റ്റ് ടു സ്പീച്ച്:** മലയാളത്തിൽ എഴുതിയത് സ്വാഭാവികമായ ശബ്ദത്തിൽ കേൾക്കാം. സൗജന്യമാണ്,
-> ഇന്റർനെറ്റ് ഇല്ലാതെ നിങ്ങളുടെ മാക്കിൽ തന്നെ പ്രവർത്തിക്കും.
+> ഇന്റർനെറ്റ് ഇല്ലാതെ നിങ്ങളുടെ കമ്പ്യൂട്ടറിൽ തന്നെ പ്രവർത്തിക്കും.
 
 ## Why Kelkkam
 
-- **Private by design.** After setup it needs no internet, and your text never leaves the Mac. An
+- **Private by design.** After setup it needs no internet, and your text never leaves your computer. An
   automated test runs every engine with network connections forbidden.
 - **Three engines in one app.** Maya 2 for the most natural voice, Svara for moods such as sad or fearful,
   Piper for speed.
+- **Mac, Windows and Linux.** Every engine on Macs with an Apple chip; Piper everywhere else.
 - **Made for Malayalam.** It reads numbers, dates, times, money and units as Malayalam words, attaches case
   endings (`1990-ൽ` → `തൊണ്ണൂറിൽ`), accepts old and new chillu spellings, and reads English words inside
   Malayalam text.
@@ -47,8 +48,16 @@ Malayalam voice through a local [HTTP API](docs/API.md).
 
 ## Install
 
-You need a **Mac with an Apple chip** (M1 or newer), 16 GB of memory, 8 GB of free disk space and
-[Homebrew](https://brew.sh). Open the **Terminal** app and paste these three lines, one after another:
+| Your computer | Voices you get | Download |
+|---|---|---|
+| **Mac with an Apple chip** (M1 or newer, 16 GB of memory) | All 15, including the most natural ones | about 4 GB |
+| **Windows** 10 or 11, or **Linux** (64-bit Intel or AMD) | Piper's 3 fast voices | about 200 MB |
+
+The first start downloads the voices, once. If the download stops, run the last step again: it continues.
+
+### Mac
+
+Install [Homebrew](https://brew.sh), open the **Terminal** app and paste these three lines, one after another:
 
 ```bash
 brew install python@3.12 ffmpeg git
@@ -62,11 +71,7 @@ cd ~ && git clone https://github.com/iamaashikms/kelkkam-malayalam-tts.git
 cd ~/kelkkam-malayalam-tts && ./start.sh
 ```
 
-The first start downloads the voices (about 4 GB, once), then the app opens in your browser. If the
-download stops, run the last line again: it continues.
-
-**Next time**, double-click **Start Malayalam TTS.command** in the `kelkkam-malayalam-tts` folder, or run
-`./start.sh` there. Close the Terminal window or press Control-C to stop.
+**Next time**, double-click **Start Malayalam TTS.command** in the `kelkkam-malayalam-tts` folder.
 
 **Optional:** add the Svara engine for voices with moods (another 3.6 GB), then restart the app.
 
@@ -74,11 +79,44 @@ download stops, run the last line again: it continues.
 cd ~/kelkkam-malayalam-tts && ./scripts/setup.sh svara
 ```
 
-**Update** to a newer version:
+### Windows
+
+Open **PowerShell** from the Start menu and paste this line:
+
+```powershell
+winget install Python.Python.3.12 Git.Git Gyan.FFmpeg
+```
+
+Close PowerShell, open it again, and paste this line:
+
+```powershell
+cd ~; git clone https://github.com/iamaashikms/kelkkam-malayalam-tts.git; .\kelkkam-malayalam-tts\start.bat
+```
+
+**Next time**, double-click **start.bat** in the `kelkkam-malayalam-tts` folder.
+
+### Linux
+
+For Ubuntu and Debian; other systems need the same programs from their own store.
 
 ```bash
-cd ~/kelkkam-malayalam-tts && git pull && ./scripts/setup.sh
+sudo apt update && sudo apt install python3 python3-venv ffmpeg git curl
 ```
+
+```bash
+cd ~ && git clone https://github.com/iamaashikms/kelkkam-malayalam-tts.git
+```
+
+```bash
+cd ~/kelkkam-malayalam-tts && ./start.sh
+```
+
+### Every system
+
+The app opens in your browser. To stop it, close the Terminal window or press Control-C.
+
+**Update** to a newer version: run `git pull` in the app's folder, then `./scripts/setup.sh`
+(on Windows `.\start.bat --setup`).
 
 Something not working? See [Problems and solutions](docs/USER_GUIDE.md#if-something-goes-wrong). To remove
 Kelkkam, delete its folder: everything it downloaded is inside.
@@ -87,9 +125,9 @@ Kelkkam, delete its folder: everything it downloaded is inside.
 
 | Engine | Best for | Voices | Ten minutes of speech take | Memory |
 |---|---|---|---|---|
-| **Maya 2** (default) | Finished narration; the most natural | Women: Jahnavi, Charvi, Malini, Vaidehi, Ahana<br>Men: Anirban, Vasant, Siddhant, Nakul, Satvik | 1 to 2 minutes | 5 GB |
-| **Svara** (optional) | Stories: happy, sad, fearful, angry, surprised, disgusted | One woman, one man | about 14 minutes | 5 GB |
-| **Piper** | Quick drafts and slower Macs; sounds plainer | Women: Meera, Jahnavi<br>Man: Arjun | about 10 seconds | under 1 GB |
+| **Maya 2** (default, Mac only) | Finished narration; the most natural | Women: Jahnavi, Charvi, Malini, Vaidehi, Ahana<br>Men: Anirban, Vasant, Siddhant, Nakul, Satvik | 1 to 2 minutes | 5 GB |
+| **Svara** (optional, Mac only) | Stories: happy, sad, fearful, angry, surprised, disgusted | One woman, one man | about 14 minutes | 5 GB |
+| **Piper** | Quick drafts and slower computers; sounds plainer. **Also on Windows and Linux** | Women: Meera, Jahnavi<br>Man: Arjun | about 10 seconds | under 1 GB |
 
 Measured on a MacBook Pro M4 Pro with 24 GB. A speech recogniser understood all three engines well: most
 voices had 2 to 5% of letters different, including its own mistakes. See
@@ -116,8 +154,9 @@ The [API guide](docs/API.md) has every endpoint, and complete examples in Python
 Yes. Kelkkam is free and open source, and after setup it makes Malayalam speech without the internet.
 
 **Does it work on Windows, Linux, Intel Macs or phones?**
-Not yet: Maya 2 and Svara run through MLX, which this app uses on Apple chips only. It was tested on an M4
-Pro; other Apple chips should work but have not been tested.
+Windows and Linux: yes, with Piper's three voices. Maya 2 and Svara run through MLX, which this app uses on
+Apple chips only. Intel Macs and phones: no. The Mac version was tested on an M4 Pro; other Apple chips
+should work but have not been tested.
 
 **Can I use the audio in YouTube videos or for paid work?**
 The app itself adds no restriction to the audio you make. Each voice has its own licence: Maya 2 is
@@ -132,7 +171,7 @@ No, that is read as English. Use Malayalam script.
 
 **How is it different from cloud text to speech?**
 Cloud services send your text to a company and usually need an account or payment. Kelkkam runs on your own
-computer, so there is no cost for each character. In return it needs a recent Mac and a 4 GB download.
+computer, so there is no cost for each character. In return you install it once, and the most natural voices need a recent Mac.
 
 **How does it compare with IndicF5, Indic Parler-TTS, MMS or Mozhi-TTS?**
 Those are speech models; Kelkkam is a complete app around three models. The
@@ -148,7 +187,7 @@ If Kelkkam is useful to you, a star helps other Malayalam speakers find it.
 
 ## What happens under the hood
 
-The app is a small web server that runs only on your Mac. Your browser is just its window.
+The app is a small web server that runs only on your computer. Your browser is just its window.
 
 ```
 Your text
@@ -190,7 +229,7 @@ copy. Speed cuts the sound into tiny overlapping slices and spaces them differen
 sound faster or slower, then corrects the length. Tone turns bass and treble up or down, and a
 limiter prevents distortion.
 
-**Why it is private.** The server answers only to your own Mac, the page loads nothing from outside,
+**Why it is private.** The server answers only to your own computer, the page loads nothing from outside,
 and the app needs no internet after setup. An automated test runs each engine with network
 connections forbidden.
 
@@ -202,7 +241,7 @@ This app stands on the work of these projects. Thank you to everyone who made th
 
 | What | Made by | Used for | Licence |
 |---|---|---|---|
-| [Maya 2 Native](https://huggingface.co/maya-research/maya2-native) ([8-bit Mac version](https://huggingface.co/aruntemme/maya2-native-mlx-8bit)) | Maya Research; converted by aruntemme | Main engine, and the number-reading rules | Apache-2.0 |
+| [Maya 2 Native](https://huggingface.co/maya-research/maya2-native) ([8-bit Mac version](https://huggingface.co/aruntemme/maya2-native-mlx-8bit)) | Maya Research; converted by aruntemme | Main engine | Apache-2.0 |
 | [Qwen3 1.7B](https://huggingface.co/Qwen/Qwen3-1.7B-Base) | Alibaba Qwen | The language model inside Maya 2 | Apache-2.0 |
 | [Mimi codec](https://huggingface.co/kyutai/moshiko-pytorch-bf16) | Kyutai | Turns Maya's codes into sound | [CC-BY-4.0](https://creativecommons.org/licenses/by/4.0/) |
 | [Svara v1](https://huggingface.co/kenpath/svara-tts-v1) ([8-bit Mac version](https://huggingface.co/mlx-community/svara-tts-v1-8bit)) | Kenpath Technologies; converted by mlx-community | Mood engine | Apache-2.0 |
@@ -215,7 +254,7 @@ This app stands on the work of these projects. Thank you to everyone who made th
 
 | What | Used for | Licence |
 |---|---|---|
-| [MLX](https://github.com/ml-explore/mlx) (Apple) and [mlx-audio](https://github.com/Blaizzy/mlx-audio) | Running Maya 2 and Svara on the Mac's graphics chip | MIT |
+| [MLX](https://github.com/ml-explore/mlx) (Apple) and [mlx-audio](https://github.com/Blaizzy/mlx-audio) | Running Maya 2 and Svara on the Mac's graphics chip. Its [number-reading rules](app/engines/maya_numbers) are included here for every engine | MIT |
 | [Piper](https://github.com/OHF-Voice/piper1-gpl) (Open Home Foundation), with [eSpeak NG](https://github.com/espeak-ng/espeak-ng) | Running the Piper voices; letters to speech sounds | GPL-3.0 |
 | [ONNX Runtime](https://github.com/microsoft/onnxruntime) (Microsoft) | Running Piper's neural network | MIT |
 | [Tokenizers](https://github.com/huggingface/tokenizers) and [huggingface_hub](https://github.com/huggingface/huggingface_hub) | Preparing text for Svara; finding and checking the model files | Apache-2.0 |
