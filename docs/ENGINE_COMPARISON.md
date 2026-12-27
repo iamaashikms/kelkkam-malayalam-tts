@@ -1,4 +1,7 @@
-# Choosing the voice engines
+# Malayalam TTS engines compared
+
+Which open Malayalam text-to-speech models exist, how well they work on a Mac, and which ones
+[Kelkkam](../README.md) uses.
 
 Researched and measured on 26 December 2026, on a MacBook Pro M4 Pro with 24 GB.
 
@@ -86,7 +89,7 @@ Eight sentences by Meera (2.1% unchanged): 0.7x speed 2.8%, 1.5x 5.2%, pitch -4 
 
 They measure whether the right words are spoken, not how natural or pleasant the voice sounds. The
 recogniser cannot judge that. The owner approved Maya samples by ear on 2026-12-26, without scoring
-each voice. Svara and Piper have not been judged by ear. If you prefer another engine by ear, it can be added behind the `TTSEngine` interface.
+each voice. Piper's Jahnavi was approved by ear on 2026-12-27. Svara and the other Piper voices have not been judged by ear. If you prefer another engine by ear, it can be added behind the `TTSEngine` interface.
 
 ## Why the 8-bit version
 

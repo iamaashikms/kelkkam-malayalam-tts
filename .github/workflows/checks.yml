@@ -1,0 +1,19 @@
+name: Checks
+on:
+  pull_request:
+  push:
+    branches: [main]
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - run: brew install ffmpeg python@3.12
+      - run: python3.12 -m venv .venv && .venv/bin/python -m pip install --quiet uv==0.14.0
+      - run: .venv/bin/uv sync --locked --inexact --quiet
+      - run: ./scripts/check.sh

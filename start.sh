@@ -3,8 +3,8 @@
 #   --no-browser    does not open the page by itself
 set -euo pipefail
 cd "$(dirname "$0")"
-# Also after an update that needs new parts: setup only fetches what is missing.
-if ! .venv/bin/python -c "import piper_tts" 2>/dev/null || [[ ! -f models/maya2-native-8bit/model.safetensors ]]; then
+# Setup leaves models/.ready when it has finished. It only fetches what is missing, so it can run again.
+if ! .venv/bin/python -c "import piper_tts" 2>/dev/null || [[ ! -f models/.ready ]]; then
   ./scripts/setup.sh --no-dev
 fi
 exec .venv/bin/python -m app "$@"

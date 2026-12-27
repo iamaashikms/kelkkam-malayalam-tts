@@ -1,190 +1,150 @@
-# Malayalam TTS
+<div align="center">
 
-Turns Malayalam text into speech, entirely on your Mac. No account, no cloud, no fees: your text
-never leaves the computer. Paste text of any length, press **Convert to Speech**, listen, and
-download the result as MP3, WAV or M4A.
+# Kelkkam (കേൾക്കാം)
 
-- **Three voice engines to choose from**: natural (Maya 2), acted moods (Svara) or very fast (Piper)
-- **Sound controls**: speed, pitch and tone, which you can change even after converting
-- **A list of everything you generate**, to compare voices reading the same text, with a moving
-  spectrum while it plays
-- Reads numbers, dates, times, money, units and English words inside Malayalam text
-- Splits long documents by itself and joins the parts into one file
-- Continues where it stopped if a conversion is interrupted
+**Malayalam text to speech (TTS) that runs entirely on your Mac.**<br>
+Free, open source and offline. No account, no API key, no limits.
 
-**On this page:** [What you need](#what-you-need) · [Set it up](#set-it-up) · [Use it](#use-it) ·
-[Engines](#choose-an-engine) · [Sound](#change-the-sound) · [Problems](#if-something-goes-wrong) ·
-[How it works](#what-happens-under-the-hood) · [Credits and licences](#open-source-tools-and-credits)
+[![Checks](https://github.com/iamaashikms/kelkkam-malayalam-tts/actions/workflows/checks.yml/badge.svg)](https://github.com/iamaashikms/kelkkam-malayalam-tts/actions/workflows/checks.yml)
+[![Licence: GPL-3.0](https://img.shields.io/badge/licence-GPL--3.0-blue)](LICENSE)
+![Platform: macOS on Apple Silicon](https://img.shields.io/badge/macOS-Apple%20Silicon-black)
+![Python 3.11 to 3.13](https://img.shields.io/badge/python-3.11%20to%203.13-blue)
 
-## What you need
+[Install](#install) · [Voices](#voices-and-engines) · [API](docs/API.md) · [User guide](docs/USER_GUIDE.md) ·
+[Questions](#frequently-asked-questions) · [How it works](#what-happens-under-the-hood)
 
-| | |
-|---|---|
-| Mac | With an Apple chip (M1 or newer) and 16 GB of memory or more. Check in the Apple menu > About This Mac. Intel Macs and Windows do not work |
-| Free disk space | 8 GB. Add 4 GB if you want the Svara engine |
-| Internet | Only for the setup: a download of about 4 GB |
-| Time | 15 to 60 minutes, almost all of it waiting for the download |
+<img src="docs/images/malayalam-tts-app.png" width="560" alt="Kelkkam, a Malayalam text to speech app: a Malayalam story in the text box, engine and voice menus, speed, pitch and tone sliders, and an audio player">
 
-Built and tested on a MacBook Pro M4 Pro with 24 GB. Other Macs have not been tested.
+</div>
 
-## Set it up
+Kelkkam (*kēḷkkāṁ*, "let's listen") turns Malayalam text into natural speech and saves it as MP3, WAV or
+M4A. Paste a sentence or a whole book chapter, choose one of 15 voices and press **Convert to Speech**.
+It suits YouTube and Reels narration, audiobooks, podcasts, lessons, reading aloud, and apps that need a
+Malayalam voice through a local [HTTP API](docs/API.md).
 
-You do this once. No programming knowledge is needed: you copy each grey line into the **Terminal**
-app and press Return. To open Terminal, press Command-Space, type `Terminal` and press Return.
+> **മലയാളം ടെക്സ്റ്റ് ടു സ്പീച്ച്:** മലയാളത്തിൽ എഴുതിയത് സ്വാഭാവികമായ ശബ്ദത്തിൽ കേൾക്കാം. സൗജന്യമാണ്,
+> ഇന്റർനെറ്റ് ഇല്ലാതെ നിങ്ങളുടെ മാക്കിൽ തന്നെ പ്രവർത്തിക്കും.
 
-**1. Install Homebrew**, the usual tool for installing free software on a Mac. Skip this if you have
-it. Copy the command shown on [brew.sh](https://brew.sh) into Terminal and follow what it says. At
-the end it may show two or three lines under "Next steps": run those too.
+## Why Kelkkam
 
-**2. Install Python and FFmpeg.**
+- **Private by design.** After setup it needs no internet, and your text never leaves the Mac. An
+  automated test runs every engine with network connections forbidden.
+- **Three engines in one app.** Maya 2 for the most natural voice, Svara for moods such as sad or fearful,
+  Piper for speed.
+- **Made for Malayalam.** It reads numbers, dates, times, money and units as Malayalam words, attaches case
+  endings (`1990-ൽ` → `തൊണ്ണൂറിൽ`), accepts old and new chillu spellings, and reads English words inside
+  Malayalam text.
+- **Built for long text.** Up to 500,000 characters at once. It splits at sentences, joins without clicks,
+  checks every part, and continues where it stopped after an interruption.
+- **Fast on Apple Silicon.** Ten minutes of narration take 1 to 2 minutes with Maya 2 and about 10 seconds
+  with Piper, on an M4 Pro.
+- **Its own Malayalam voice.** Piper's Jahnavi was trained for this project, and
+  [how it was done](docs/decisions/0007-train-piper-voices-on-maya.md) is written down.
+- **A real app and an API.** A simple page for everyone, and a [documented local API](docs/API.md) for
+  developers.
+- **Measured, not just claimed.** [Eleven Malayalam TTS options compared](docs/ENGINE_COMPARISON.md), with
+  licences and sizes, and the error rates and speed we measured, including the limits of our tests.
+
+## Install
+
+You need a **Mac with an Apple chip** (M1 or newer), 16 GB of memory, 8 GB of free disk space and
+[Homebrew](https://brew.sh). Open the **Terminal** app and paste these three lines, one after another:
 
 ```bash
 brew install python@3.12 ffmpeg git
 ```
 
-**3. Download this app.** This puts it in a folder called `malayalam-tts` in your home folder.
-
 ```bash
-cd ~ && git clone https://github.com/iamaashikms/malayalam-tts.git
+cd ~ && git clone https://github.com/iamaashikms/kelkkam-malayalam-tts.git
 ```
 
-If it asks for a password or says "not found", the project is still private: ask its owner to
-give your GitHub account access, or to send you the folder as a ZIP file.
-
-**4. Run the setup.** It downloads the voices (about 4 GB) and everything else the app needs. All
-of it stays inside the app's folder.
-
 ```bash
-cd ~/malayalam-tts && ./scripts/setup.sh
+cd ~/kelkkam-malayalam-tts && ./start.sh
 ```
 
-When you see **✓ Ready**, it is done. If the download stops halfway, run the same line again: it
-continues.
+The first start downloads the voices (about 4 GB, once), then the app opens in your browser. If the
+download stops, run the last line again: it continues.
 
-**5. Optional: add the Svara engine**, if you want voices that sound sad, afraid or angry (another
-3.6 GB).
+**Next time**, double-click **Start Malayalam TTS.command** in the `kelkkam-malayalam-tts` folder, or run
+`./start.sh` there. Close the Terminal window or press Control-C to stop.
 
-```bash
-cd ~/malayalam-tts && ./scripts/setup.sh svara
-```
-
-## Use it
-
-1. In Finder, open the `malayalam-tts` folder and double-click **Start Malayalam TTS.command**. A
-   Terminal window opens, then the app appears in your browser.
-2. Paste your text and choose an engine and a voice.
-3. Press **Convert to Speech**. The first time takes a few seconds longer, while the voice loads.
-4. Listen, adjust the sound if you like, then download the MP3, WAV or M4A.
-
-To stop the app, close the Terminal window.
-
-### Start it from VS Code or a terminal
-
-In VS Code, choose **File > Open Folder** and open `malayalam-tts`. Then choose **Terminal > New Terminal**
-and run:
+**Optional:** add the Svara engine for voices with moods (another 3.6 GB), then restart the app.
 
 ```bash
-./start.sh
+cd ~/kelkkam-malayalam-tts && ./scripts/setup.sh svara
 ```
 
-The app opens in your browser. If the terminal is in another folder, go to the app's folder first, for
-example with `cd ~/malayalam-tts`.
+**Update** to a newer version:
 
-- **To stop it**, click in the terminal and press **Control-C**.
-- **To restart it**, for example after an update, stop it and run `./start.sh` again.
-- If it says the app is already running, it was started somewhere else: it only opens the page.
-- `./start.sh --no-browser` starts it without opening the page, which is at <http://127.0.0.1:4740>.
+```bash
+cd ~/kelkkam-malayalam-tts && git pull && ./scripts/setup.sh
+```
 
-**Stop** keeps the finished parts for 7 days: converting the same text with the same voice continues
-from there.
+Something not working? See [Problems and solutions](docs/USER_GUIDE.md#if-something-goes-wrong). To remove
+Kelkkam, delete its folder: everything it downloaded is inside.
 
-### Your generated audio
+## Voices and engines
 
-Every conversion is added to the **Generated audio** list, with its voice, length, word count and the
-time it took. To compare voices, keep the same text, choose another voice and convert again.
-
-- **Name** gives the audio file its name. Leave it empty to use the first two words of the text and the
-  voice, such as `രാത്രി_ആരോ_Meera`. If the name is taken, the new file gets `_2`, `_3` and so on.
-- The files are in the app's folder, in `data/generated`. Git ignores them, so they are never uploaded.
-- **Delete** removes one recording.
-- **Refreshing the page deletes all of them**, stops a running conversion, empties the text box and
-  frees the memory of the voices. Download what you want to keep first.
-- Closing the page or the app deletes nothing: the list is there when you open the app again.
-
-### Choose an engine
-
-| Engine | Best for | Voices | Speed | Memory |
+| Engine | Best for | Voices | Ten minutes of speech take | Memory |
 |---|---|---|---|---|
-| **Maya 2** (normal choice) | Finished narration; the most natural | 10 | 10 minutes of speech in 1 to 2 minutes | about 5 GB |
-| **Svara** | Stories that need a mood: happy, sad, fearful, angry, surprised or disgusted | 2 | 10 minutes of speech in about 14 minutes | about 5 GB |
-| **Piper** | Quick drafts and slower Macs; sounds plainer. Meera, Arjun and Jahnavi* | 2, or 3 with Jahnavi* | 10 minutes of speech in about 10 seconds | under 1 GB |
+| **Maya 2** (default) | Finished narration; the most natural | Women: Jahnavi, Charvi, Malini, Vaidehi, Ahana<br>Men: Anirban, Vasant, Siddhant, Nakul, Satvik | 1 to 2 minutes | 5 GB |
+| **Svara** (optional) | Stories: happy, sad, fearful, angry, surprised, disgusted | One woman, one man | about 14 minutes | 5 GB |
+| **Piper** | Quick drafts and slower Macs; sounds plainer | Women: Meera, Jahnavi<br>Man: Arjun | about 10 seconds | under 1 GB |
 
-All three were understood well by a speech recogniser: 2 to 5% of letters differed. The mood applies
-to the whole text. For a story that changes mood, convert each part separately.
+Measured on a MacBook Pro M4 Pro with 24 GB. A speech recogniser understood all three engines well: most
+voices had 2 to 5% of letters different, including its own mistakes. See
+[the measurements](docs/ENGINE_COMPARISON.md) for details and limits.
 
-\* Piper's Jahnavi is a copy of the Maya 2 voice that we trained ourselves. The setup does not download
-her yet. She appears in the list when these two files are in the folder `models/piper-trained`:
-`ml_IN-jahnavi-medium.onnx` and `ml_IN-jahnavi-medium.onnx.json`.
+You can change **speed**, **pitch** and **tone** after converting, without making the speech again. The
+[user guide](docs/USER_GUIDE.md) explains everything else, with tips for better speech.
 
-Changing the engine frees the memory of the previous one, so the next conversion starts a few
-seconds later.
-
-### Change the sound
-
-| Control | What it does |
-|---|---|
-| **Speed** | From half to double speed, without changing the voice's pitch |
-| **Pitch** | Deeper or higher, by up to 6 semitones, without changing the speed |
-| **Tone** | Warmer (more bass) or brighter (more treble) |
-
-You can move these before or after converting. The speech is not made again, so a change takes
-moments, and the download has the sound you hear. Small changes sound best: beyond about 3 steps of
-pitch, or a speed under 0.7×, the voice starts to sound artificial. **Reset sound** returns to normal.
-
-### Tips for better speech
-
-- Punctuation controls the rhythm: commas and full stops become pauses, a new line a longer pause.
-- If a name or an English word sounds wrong, spell it the way it sounds in Malayalam script.
-- Malayalam typed in English letters (Manglish) is read as English. Use Malayalam script.
-- Check important numbers by ear. They are read correctly in our tests, but unusual formats exist.
-
-## Update to a newer version
+## Use it from your own programs
 
 ```bash
-cd ~/malayalam-tts && git pull && ./scripts/setup.sh
+curl -s http://127.0.0.1:4740/api/jobs \
+  -H 'Content-Type: application/json' \
+  -d '{"text": "നമസ്കാരം! സുഖമാണോ?", "engine": "piper", "voice": "meera", "name": "hello"}'
+
+curl -s -o hello.mp3 http://127.0.0.1:4740/api/recordings/hello/audio.mp3   # a few seconds later
 ```
 
-## If something goes wrong
+The [API guide](docs/API.md) has every endpoint, and complete examples in Python and JavaScript.
 
-| Problem | What to do |
-|---|---|
-| `command not found: brew` | Finish step 1: run the lines Homebrew showed under "Next steps", then open a new Terminal window |
-| "This app needs a Mac with an Apple chip" | The app cannot run on this computer |
-| "No voice engine is installed yet" | Run `./scripts/setup.sh` in the app's folder, then start the app again |
-| An engine says "(not installed)" | Run `./scripts/setup.sh` for Piper, or `./scripts/setup.sh svara` for Svara, then restart the app |
-| "could not be loaded" | Close other large apps. If it keeps failing, run the setup again to repair the files |
-| Only WAV, and the sound controls are grey | Install FFmpeg with `brew install ffmpeg`, then restart the app |
-| "Port 4740 is used by another app" | Start with another port: `MTTS_PORT=4750 ./start.sh` |
-| macOS refuses to open the `.command` file | Open System Settings > Privacy & Security, scroll down and click **Open Anyway** |
-| "This part could not be read aloud correctly" | Check that part for unusual symbols, then press Convert again; finished parts are reused |
-| Conversion is slow | Connect the charger, turn off Low Power Mode, or use Piper |
+## Frequently asked questions
 
-To remove the app, delete its folder. Everything it downloaded is inside; only Homebrew, Python and
-FFmpeg stay.
+**Is there a free Malayalam text to speech app that works offline?**
+Yes. Kelkkam is free and open source, and after setup it makes Malayalam speech without the internet.
 
-## For developers
+**Does it work on Windows, Linux, Intel Macs or phones?**
+Not yet: Maya 2 and Svara run through MLX, which this app uses on Apple chips only. It was tested on an M4
+Pro; other Apple chips should work but have not been tested.
 
-```bash
-./scripts/setup.sh              # includes the developer tools
-./scripts/check.sh              # formatting, lint, types, tests
-./scripts/check.sh --model      # also tests every installed engine with its real voice
-```
+**Can I use the audio in YouTube videos or for paid work?**
+The app itself adds no restriction to the audio you make. Each voice has its own licence: Maya 2 is
+Apache-2.0. The terms of the recordings behind Piper's voices could not be confirmed. Check
+[the licences](#voices-and-models) before paid work, and tell listeners that the voice is computer-generated.
 
-Optional environment variables: `MTTS_PORT` (4740), `MTTS_MODELS_DIR`, `MTTS_DATA_DIR`,
-`MTTS_MAX_TEXT_CHARS` (500000), `MTTS_MAX_CHUNK_CHARS` (220), `MTTS_KEEP_DAYS` (7).
+**Can it clone a voice?**
+No. It offers fixed voices only.
 
-See [ARCHITECTURE.md](ARCHITECTURE.md), [CONTRIBUTING.md](CONTRIBUTING.md) and
-[the engine comparison](docs/ENGINE_COMPARISON.md).
+**Can it read Manglish (Malayalam in English letters)?**
+No, that is read as English. Use Malayalam script.
+
+**How is it different from cloud text to speech?**
+Cloud services send your text to a company and usually need an account or payment. Kelkkam runs on your own
+computer, so there is no cost for each character. In return it needs a recent Mac and a 4 GB download.
+
+**How does it compare with IndicF5, Indic Parler-TTS, MMS or Mozhi-TTS?**
+Those are speech models; Kelkkam is a complete app around three models. The
+[comparison](docs/ENGINE_COMPARISON.md) says why each model was included or left out.
+
+## Contributing
+
+Help is welcome, above all from Malayalam speakers: tell us which words sound wrong in an
+[issue](https://github.com/iamaashikms/kelkkam-malayalam-tts/issues). See [CONTRIBUTING.md](CONTRIBUTING.md),
+the [architecture](docs/ARCHITECTURE.md) and the [roadmap](docs/ROADMAP.md).
+
+If Kelkkam is useful to you, a star helps other Malayalam speakers find it.
 
 ## What happens under the hood
 
@@ -269,10 +229,7 @@ This app stands on the work of these projects. Thank you to everyone who made th
 [IndicConformer Malayalam](https://huggingface.co/OpenVoiceOS/ai4bharat-indicconformer-ml-onnx) speech
 recogniser, originally by AI4Bharat; the app itself does not use it.
 
-### Before you publish or share
+### Licence
 
-- Tell listeners that the voice is computer-generated. Do not use it to imitate a real person.
-- For paid work, check the licences above yourself. The recordings behind the Piper voices have
-  their own terms, which we have not been able to confirm.
-- This project has no licence of its own yet, so others may not copy or change its code without the
-  owner's permission. Piper is GPL-3.0: take that into account when choosing one.
+Kelkkam's own code is free software under the [GNU General Public License v3.0](LICENSE). The voices, models
+and libraries above keep their own licences. Do not use the voices to imitate a real person.
