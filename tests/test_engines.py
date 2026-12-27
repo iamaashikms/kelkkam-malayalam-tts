@@ -9,7 +9,7 @@ import pytest
 
 from app.core.errors import ModelLoadError, SynthesisError
 from app.engines.maya import drop_false_start
-from app.engines.piper import PIPER_VOICES, PiperEngine
+from app.engines.piper import PIPER_VOICES, TRAINED_FOLDER, PiperEngine
 from app.engines.registry import create_engines
 from app.engines.svara import SvaraEngine, to_frames, to_levels
 from tests.conftest import RATE, tone
@@ -52,7 +52,7 @@ def test_svara_codes_are_sorted_by_level_and_bad_frames_are_dropped() -> None:
     assert len(to_frames([])) == 0
 
 
-LEVELS = {"meera": 0.1, "arjun": 0.2, "google": 0.3}
+LEVELS = {"meera": 0.1, "arjun": 0.2, "google": 0.3, "jahnavi": 0.7}
 
 
 @pytest.fixture
@@ -92,6 +92,19 @@ def test_piper_voices_all_sound_different(piper: PiperEngine) -> None:
     assert len({round(level, 3) for level in levels.values()}) == len(piper.voices)
     assert levels["revathi"] == pytest.approx(0.35), "speaker 5 of the shared model"
     assert len(piper.model_files[0].files) == 6, "the shared model is downloaded once"
+
+
+def test_piper_offers_a_trained_voice_only_when_its_files_are_there(
+    piper: PiperEngine, tmp_path: Path
+) -> None:
+    assert "jahnavi" not in {v.id for v in piper.voices}
+    folder = tmp_path / TRAINED_FOLDER
+    folder.mkdir()
+    (folder / "ml_IN-jahnavi-medium.onnx").touch()
+    assert "jahnavi" not in {v.id for v in piper.voices}, "its settings file is missing"
+    (folder / "ml_IN-jahnavi-medium.onnx.json").touch()
+    assert piper.voices[-1].id == "jahnavi"
+    assert piper.synthesize("ഒന്ന്", "jahnavi", "", 1)[0] == pytest.approx(0.7)
 
 
 def test_piper_failures_are_explained(piper: PiperEngine, monkeypatch: pytest.MonkeyPatch) -> None:

@@ -34,6 +34,10 @@ _SPEAKER_NUMBERS = {
     "nandini": 11,
 }
 _SHARED_MODEL = "google"
+# Trained by us on speech made with Maya 2 (DECISIONS/0007).
+# A voice is offered only when its files are here.
+TRAINED_VOICES = (Voice("jahnavi", "Jahnavi – woman, Maya 2 copy"),)
+TRAINED_FOLDER = "piper-trained"
 
 
 def _model_name(voice: str) -> str:
@@ -45,6 +49,10 @@ _MODEL_NAMES = tuple(dict.fromkeys(_model_name(voice.id) for voice in VOICES))
 
 def _model_path(name: str) -> str:
     return f"ml/ml_IN/{name}/medium/ml_IN-{name}-medium.onnx"
+
+
+def _trained_path(voice: str) -> str:
+    return f"{TRAINED_FOLDER}/ml_IN-{voice}-medium.onnx"
 
 
 PIPER_VOICES = ModelFiles(
@@ -62,13 +70,26 @@ class PiperEngine(OneAtATime):
     description = "Very fast and light. Good for drafts and older Macs; sounds plainer."
     name = f"piper-{PIPER_VOICES.revision[:8]}"
     sample_rate = 22_050
-    voices = VOICES
     moods: tuple[Mood, ...] = ()
     model_files = (PIPER_VOICES,)
 
     def __init__(self, models_dir: Path) -> None:
         self._models_dir = models_dir
         self._loaded: dict[str, Any] = {}
+
+    @property
+    def voices(self) -> tuple[Voice, ...]:
+        return VOICES + self._trained_voices()
+
+    def _trained_voices(self) -> tuple[Voice, ...]:
+        return tuple(
+            voice
+            for voice in TRAINED_VOICES
+            if all(
+                (self._models_dir / (_trained_path(voice.id) + suffix)).is_file()
+                for suffix in ("", ".json")
+            )
+        )
 
     @property
     def is_installed(self) -> bool:
@@ -82,9 +103,10 @@ class PiperEngine(OneAtATime):
         try:
             from piper_tts import PiperVoice
 
-            folder = self._models_dir / PIPER_VOICES.folder
+            paths = {n: f"{PIPER_VOICES.folder}/{_model_path(n)}" for n in _MODEL_NAMES}
+            paths |= {voice.id: _trained_path(voice.id) for voice in self._trained_voices()}
             self._loaded = {
-                name: PiperVoice.load(folder / _model_path(name)) for name in _MODEL_NAMES
+                name: PiperVoice.load(self._models_dir / path) for name, path in paths.items()
             }
         except Exception as error:
             logger.exception("Could not load Piper")
