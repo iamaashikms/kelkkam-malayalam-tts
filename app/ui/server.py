@@ -1,6 +1,7 @@
 """Local web interface: a small JSON API and one static page."""
 
 import logging
+import mimetypes
 from collections.abc import AsyncIterator, Awaitable, Callable, Sequence
 from contextlib import asynccontextmanager
 from dataclasses import asdict
@@ -24,6 +25,8 @@ from app.services.jobs import Job, JobManager
 from app.services.library import Library, Recording
 
 logger = logging.getLogger(__name__)
+# Some Windows computers call scripts plain text, and browsers then refuse to run them.
+mimetypes.add_type("text/javascript", ".js")
 _STATIC = Path(__file__).parent / "static"
 _CSP = "default-src 'self'; frame-ancestors 'none'; base-uri 'none'; form-action 'none'"
 

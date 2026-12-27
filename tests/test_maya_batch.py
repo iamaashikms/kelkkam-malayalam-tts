@@ -3,12 +3,13 @@ from __future__ import annotations
 from types import SimpleNamespace
 from typing import Any
 
-import mlx.core as mx
 import numpy as np
 import pytest
 
-from app.engines import maya_batch
-from app.engines.maya_batch import BatchReader, _Reading
+mx = pytest.importorskip("mlx.core", reason="needs an Apple chip")
+
+from app.engines import maya_batch  # noqa: E402
+from app.engines.maya_batch import BatchReader, _Reading  # noqa: E402
 
 
 class FakeMaya:

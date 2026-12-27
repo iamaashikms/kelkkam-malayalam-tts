@@ -9,6 +9,7 @@ from __future__ import annotations
 import argparse
 import hashlib
 import os
+import shutil
 import subprocess
 import sys
 from pathlib import Path
@@ -48,12 +49,15 @@ def download(url: str, target: Path, expected_hash: str) -> bool:
     """Fetch a file unless it is already there and undamaged. A stopped download continues."""
     if _has_hash(target, expected_hash):
         return True
+    curl = shutil.which("curl")
+    if curl is None:
+        raise FileNotFoundError("curl is missing. Install it with: sudo apt install curl")
     target.parent.mkdir(parents=True, exist_ok=True)
     partial = target.with_name(f"{target.name}.part")
     print(f"  {target.name}", flush=True)
     for _ in range(2):  # the second time from the start, if what was kept turns out to be damaged
         if not _has_hash(partial, expected_hash):
-            command = ["/usr/bin/curl", "-fL", "--progress-bar", "--retry", "3", "-C", "-"]
+            command = [curl, "-fL", "--progress-bar", "--retry", "3", "-C", "-"]
             code = subprocess.run(  # noqa: S603
                 [*command, "-o", str(partial), url], check=False
             ).returncode
@@ -89,9 +93,10 @@ def main() -> int:
     engines = {engine.id: engine for engine in create_engines(models_dir)}
     parser = argparse.ArgumentParser(description="Download speech models")
     parser.add_argument("engines", nargs="*", metavar="engine", help=", ".join(engines))
-    chosen = parser.parse_args().engines or DEFAULT_ENGINES
+    chosen = parser.parse_args().engines or [e for e in DEFAULT_ENGINES if e in engines]
     if unknown := set(chosen) - set(engines):
-        parser.error(f"unknown engine: {', '.join(sorted(unknown))}. Choose: {', '.join(engines)}")
+        names = ", ".join(sorted(unknown))
+        parser.error(f"not available on this computer: {names}. Choose: {', '.join(engines)}")
 
     for engine_id in chosen:
         engine = engines[engine_id]
@@ -108,7 +113,7 @@ def main() -> int:
                 return 1
         if engine_id == "piper" and not download_trained_voices(models_dir):
             print("Jahnavi for Piper could not be downloaded. Everything else works without her.")
-            print("Run ./scripts/setup.sh later to add her.")
+            print("Run the setup again later to add her.")
         print(f"{engine.label} is ready.")
     return 0
 

@@ -1,21 +1,21 @@
 [project]
 name = "malayalam-tts"
 version = "2.0.0"
-description = "Kelkkam: free, offline Malayalam text to speech (TTS) for Apple Silicon Macs, with a local API"
+description = "Kelkkam: free, offline Malayalam text to speech (TTS) for Mac, Windows and Linux, with a local API"
 readme = "README.md"
 license = "GPL-3.0-or-later"
 license-files = ["LICENSE"]
-keywords = ["malayalam", "text-to-speech", "tts", "speech-synthesis", "offline", "apple-silicon", "mlx"]
-requires-python = ">=3.11,<3.14"
+keywords = ["malayalam", "text-to-speech", "tts", "speech-synthesis", "offline", "apple-silicon", "mlx", "windows", "linux"]
+requires-python = ">=3.11,<3.15"
 dependencies = [
     "fastapi>=0.115,<1",
     "huggingface-hub>=1.0,<2",
     # Pinned exactly: the engine adapter relies on Maya 2 internals of this release.
-    "mlx-audio==0.6.13",
+    "mlx-audio==0.6.13; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "numpy>=1.26,<3",
     "piper-tts>=1.9.2,<2",
     "soundfile>=0.13,<1",
-    "tokenizers>=0.21",
+    "tokenizers>=0.21; sys_platform == 'darwin' and platform_machine == 'arm64'",
     "uvicorn>=0.34,<1",
 ]
 
@@ -37,6 +37,7 @@ packages = ["app"]
 [tool.ruff]
 line-length = 100
 target-version = "py311"
+extend-exclude = ["app/engines/maya_numbers/normalization.py"] # kept as published
 
 [tool.ruff.lint]
 select = ["E", "F", "W", "I", "N", "UP", "B", "S", "C4", "SIM", "RUF", "PT", "T20"]
@@ -49,9 +50,10 @@ ignore = ["RUF001", "RUF002", "RUF003"] # Malayalam text looks "ambiguous" to th
 [tool.mypy]
 strict = true
 packages = ["app"]
+exclude = ["app/engines/maya_numbers/normalization\\.py"]
 
 [[tool.mypy.overrides]]
-module = ["mlx_audio.*", "mlx.*", "soundfile"]
+module = ["mlx_audio.*", "mlx.*", "soundfile", "tokenizers", "app.engines.maya_numbers.normalization"]
 ignore_missing_imports = true
 follow_imports = "skip"
 
@@ -59,3 +61,6 @@ follow_imports = "skip"
 testpaths = ["tests"]
 markers = ["model: needs the downloaded speech model (slow)"]
 addopts = "-m 'not model'"
+
+[tool.coverage.run]
+omit = ["app/engines/maya_numbers/normalization.py"]
