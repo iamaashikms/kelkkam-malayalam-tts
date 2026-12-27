@@ -52,7 +52,7 @@ def test_svara_codes_are_sorted_by_level_and_bad_frames_are_dropped() -> None:
     assert len(to_frames([])) == 0
 
 
-LEVELS = {"meera": 0.1, "arjun": 0.2, "google": 0.3, "jahnavi": 0.7}
+LEVELS = {"meera": 0.1, "arjun": 0.2, "jahnavi": 0.7}
 
 
 @pytest.fixture
@@ -69,8 +69,7 @@ def piper(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> PiperEngine:
         def synthesize(text: str, config: Any) -> list[Any]:
             if text == "broken":
                 raise RuntimeError("secret detail")
-            own = level + (config.speaker_id or 0) / 100
-            return [SimpleNamespace(audio_float_array=np.full(11_025, own)) for _ in text.split()]
+            return [SimpleNamespace(audio_float_array=np.full(11_025, level)) for _ in text.split()]
 
         return SimpleNamespace(synthesize=synthesize)
 
@@ -87,17 +86,10 @@ def test_piper_uses_the_chosen_voice_and_joins_its_sentences(piper: PiperEngine)
     assert piper.synthesize("ഒന്ന്", "meera", "", 1)[0] == pytest.approx(0.1), "loads again"
 
 
-def test_piper_voices_all_sound_different(piper: PiperEngine) -> None:
-    levels = {v.id: float(piper.synthesize("ഒന്ന്", v.id, "", 1)[0]) for v in piper.voices}
-    assert len({round(level, 3) for level in levels.values()}) == len(piper.voices)
-    assert levels["revathi"] == pytest.approx(0.35), "speaker 5 of the shared model"
-    assert len(piper.model_files[0].files) == 6, "the shared model is downloaded once"
-
-
 def test_piper_offers_a_trained_voice_only_when_its_files_are_there(
     piper: PiperEngine, tmp_path: Path
 ) -> None:
-    assert "jahnavi" not in {v.id for v in piper.voices}
+    assert [v.id for v in piper.voices] == ["meera", "arjun"]
     folder = tmp_path / TRAINED_FOLDER
     folder.mkdir()
     (folder / "ml_IN-jahnavi-medium.onnx").touch()
