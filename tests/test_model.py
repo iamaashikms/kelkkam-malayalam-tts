@@ -25,6 +25,7 @@ pytestmark = pytest.mark.model
         ("svara", "Malayalam (Male)", "sad"),
         ("piper", "meera", ""),
         ("piper", "revathi", ""),
+        ("piper", "jahnavi", ""),
     ],
 )
 def test_real_speech_is_made_without_the_internet(
@@ -34,6 +35,8 @@ def test_real_speech_is_made_without_the_internet(
     engine = engines[engine_id]
     if not engine.is_installed:
         pytest.skip("The model is not downloaded")
+    if voice not in {v.id for v in engine.voices}:
+        pytest.skip("The files of this voice are not here")
 
     def refuse(*args: Any, **kwargs: Any) -> None:
         raise AssertionError("The app tried to use the network")
