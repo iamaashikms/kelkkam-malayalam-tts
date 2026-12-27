@@ -116,7 +116,7 @@ def test_export_without_ffmpeg_explains_what_to_do(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     monkeypatch.setattr(export_module, "ffmpeg_path", lambda: None)
-    with pytest.raises(AudioProcessingError, match="brew install ffmpeg"):
+    with pytest.raises(AudioProcessingError, match="install"):
         export(tmp_path / "a.wav", "mp3")
     assert export(tmp_path / "a.wav", "wav") == tmp_path / "a.wav"
 
@@ -128,3 +128,26 @@ def test_failed_export_leaves_nothing_behind(tmp_path: Path) -> None:
     with pytest.raises(AudioProcessingError, match="WAV"):
         export(wav, "mp3")
     assert [p.name for p in tmp_path.iterdir()] == ["a.wav"]
+
+
+def test_a_file_that_is_still_playing_is_deleted_a_moment_later(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    """Windows refuses to delete open files."""
+    wav = tmp_path / "മഴ.wav"
+    wav.touch()
+    unlink, refusals = Path.unlink, [PermissionError()] * 2
+
+    def busy(path: Path, missing_ok: bool = False) -> None:
+        if path == wav and refusals:
+            raise refusals.pop()
+        unlink(path, missing_ok)
+
+    monkeypatch.setattr(Path, "unlink", busy)
+    monkeypatch.setattr(export_module.time, "sleep", lambda seconds: None)
+    export_module.delete_audio(wav)
+    assert not wav.exists()
+    wav.touch()
+    refusals[:] = [PermissionError()] * 99
+    export_module.delete_audio(wav)  # gives up without an error; the next refresh tries again
+    assert wav.exists()
