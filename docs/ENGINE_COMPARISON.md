@@ -52,6 +52,11 @@ Lower is better, and the recogniser's own mistakes are included.
 
 With eight sentences each, small differences between voices mean little.
 
+**Piper's Jahnavi, 27 December 2026.** 32 sentences, 24 of them not used in her training: Piper's Jahnavi 6.3%,
+Maya's Jahnavi 8.5%, Piper's Meera 3.5%. Compare these only with each other. The newly installed recogniser
+missed the first word of clips that start at once; it gave Maya of versions 1.0, 1.3 and 1.5 alike 10 to 12%
+on the eight sentences above, where the table says 1.6%.
+
 | Speed and memory of Maya 2 | |
 |---|---|
 | Speed until version 1.3 | 1.57x real time on battery in Low Power Mode, 1.94x plugged in |

@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.6.0 - 2026-12-27
+
+- Jahnavi for Piper: a copy of the Maya 2 voice, trained on speech made with Maya. She appears in the list
+  when her files are in `models/piper-trained`; the setup does not download them yet
+
 ## 1.5.1 - 2026-12-26
 
 - `./start.sh` starts the app from VS Code or any terminal; Control-C stops it
