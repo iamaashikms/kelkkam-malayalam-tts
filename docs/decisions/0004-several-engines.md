@@ -1,6 +1,7 @@
 # 4. Several engines, one in memory at a time
 
-Date: 2026-12-26. Status: accepted.
+Date: 2026-12-26. Status: accepted. Since 2026-12-29 Piper is the default instead of Maya 2, at the owner's
+wish.
 
 **Context.** The owner wants to switch between voice engines. Each large engine needs about 4 GB of
 memory, and we want setup without accounts.
