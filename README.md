@@ -18,7 +18,7 @@ Free, open source and offline. No account, no API key, no limits.
 </div>
 
 Kelkkam (*kēḷkkāṁ*, "let's listen") turns Malayalam text into natural speech and saves it as MP3, WAV or
-M4A. Paste a sentence or a whole book chapter, choose one of 15 voices and press **Convert to Speech**.
+M4A. Paste a sentence or a whole book chapter, choose one of 16 voices and press **Convert to Speech**.
 It suits YouTube and Reels narration, audiobooks, podcasts, lessons, reading aloud, and apps that need a
 Malayalam voice through a local [HTTP API](docs/API.md).
 
@@ -39,7 +39,7 @@ Malayalam voice through a local [HTTP API](docs/API.md).
   checks every part, and continues where it stopped after an interruption.
 - **Fast on Apple Silicon.** Ten minutes of narration take 1 to 2 minutes with Maya 2 and about 10 seconds
   with Piper, on an M4 Pro.
-- **Its own Malayalam voice.** Piper's Jahnavi was trained for this project, and
+- **Its own Malayalam voices.** Piper's Jahnavi and Charvi were trained for this project, and
   [how it was done](docs/decisions/0007-train-piper-voices-on-maya.md) is written down.
 - **A real app and an API.** A simple page for everyone, and a [documented local API](docs/API.md) for
   developers.
@@ -50,8 +50,8 @@ Malayalam voice through a local [HTTP API](docs/API.md).
 
 | Your computer | Voices you get | Download |
 |---|---|---|
-| **Mac with an Apple chip** (M1 or newer, 16 GB of memory) | All 15, including the most natural ones | about 4 GB |
-| **Windows** 10 or 11, or **Linux** (64-bit Intel or AMD) | Piper's 3 fast voices | about 200 MB |
+| **Mac with an Apple chip** (M1 or newer, 16 GB of memory) | All 16, including the most natural ones | about 4 GB |
+| **Windows** 10 or 11, or **Linux** (64-bit Intel or AMD) | Piper's 4 fast voices | about 250 MB |
 
 The first start downloads the voices, once. If the download stops, run the last step again: it continues.
 
@@ -127,7 +127,7 @@ Kelkkam, delete its folder: everything it downloaded is inside.
 |---|---|---|---|---|
 | **Maya 2** (default, Mac only) | Finished narration; the most natural | Women: Jahnavi, Charvi, Malini, Vaidehi, Ahana<br>Men: Anirban, Vasant, Siddhant, Nakul, Satvik | 1 to 2 minutes | 5 GB |
 | **Svara** (optional, Mac only) | Stories: happy, sad, fearful, angry, surprised, disgusted | One woman, one man | about 14 minutes | 5 GB |
-| **Piper** | Quick drafts and slower computers; sounds plainer. **Also on Windows and Linux** | Women: Meera, Jahnavi<br>Man: Arjun | about 10 seconds | under 1 GB |
+| **Piper** | Quick drafts and slower computers; sounds plainer. **Also on Windows and Linux** | Women: Meera, Jahnavi, Charvi<br>Man: Arjun | about 10 seconds | under 1 GB |
 
 Measured on a MacBook Pro M4 Pro with 24 GB. A speech recogniser understood all three engines well: most
 voices had 2 to 5% of letters different, including its own mistakes. See
@@ -154,7 +154,7 @@ The [API guide](docs/API.md) has every endpoint, and complete examples in Python
 Yes. Kelkkam is free and open source, and after setup it makes Malayalam speech without the internet.
 
 **Does it work on Windows, Linux, Intel Macs or phones?**
-Windows and Linux: yes, with Piper's three voices. Maya 2 and Svara run through MLX, which this app uses on
+Windows and Linux: yes, with Piper's four voices. Maya 2 and Svara run through MLX, which this app uses on
 Apple chips only. Intel Macs and phones: no. The Mac version was tested on an M4 Pro; other Apple chips
 should work but have not been tested.
 
@@ -248,7 +248,7 @@ This app stands on the work of these projects. Thank you to everyone who made th
 | [Orpheus](https://huggingface.co/canopylabs/3b-hi-ft-research_release) and [Llama 3.2](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct) | Canopy Labs; Meta | The models Svara was built from | Apache-2.0; [Llama 3.2 licence](https://huggingface.co/meta-llama/Llama-3.2-3B-Instruct/blob/main/LICENSE.txt) |
 | [SNAC codec](https://github.com/hubertsiuzdak/snac) | Hubert Siuzdak | Turns Svara's codes into sound | MIT |
 | [Piper voices](https://huggingface.co/rhasspy/piper-voices/tree/main/ml/ml_IN) Meera and Arjun | Rhasspy and contributors, from the [Indic TTS Malayalam recordings](https://www.kaggle.com/code/mpwolke/indic-tts-malayalam-speech-corpus) | Fast engine | Collection: MIT. Recordings: see their page |
-| Piper voice Jahnavi | This project, trained on speech made with Maya 2, starting from Meera. Sentences from [OpenSLR 63](https://openslr.org/63/) | Fast engine | Maya 2: Apache-2.0. Sentences: CC-BY-SA-4.0. Meera: see above |
+| Piper voices Jahnavi and Charvi | This project, trained on speech made with Maya 2, starting from Meera. Sentences from [OpenSLR 63](https://openslr.org/63/) | Fast engine | Maya 2: Apache-2.0. Sentences: CC-BY-SA-4.0. Meera: see above |
 
 ### Software
 

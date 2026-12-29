@@ -7,7 +7,7 @@
 - Good for: Malayalam narration for videos, audiobooks, lessons and apps; private or offline use; long texts
 - Systems: Macs with an Apple chip (all engines); Windows 10/11 and Linux on 64-bit Intel or AMD (Piper only)
 - Not for: Intel Macs, phones, voice cloning, or Malayalam typed in English letters
-- Engines: Maya 2 (10 voices, most natural, default), Svara (2 voices, 7 moods), Piper (3 voices, fastest)
+- Engines: Maya 2 (10 voices, most natural, default), Svara (2 voices, 7 moods), Piper (4 voices, fastest)
 - Output: WAV, MP3, M4A, with speed, pitch and tone settings
 - Input: up to 500,000 characters of Malayalam script, with numbers, dates, money, units and English words
 - Speed on an M4 Pro: 10 minutes of speech in 1 to 2 minutes (Maya 2) or about 10 seconds (Piper)
