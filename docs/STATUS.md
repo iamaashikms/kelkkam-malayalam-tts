@@ -1,6 +1,6 @@
 # Project status
 
-Version 2.2.0, 29 December 2026. It has three engines, sound settings and a named list of generated audio; see the [roadmap](ROADMAP.md).
+Version 2.3.0, 29 December 2026. It has three engines, sound settings and a named list of generated audio; see the [roadmap](ROADMAP.md).
 
 | Check | Result |
 |---|---|

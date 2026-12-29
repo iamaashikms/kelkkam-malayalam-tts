@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.3.0 - 2026-12-29
+
+- Piper is now the engine selected when the app opens, also on Macs. Maya 2, the most natural, is one choice
+  away. The page still remembers the engine you chose last
+
 ## 2.2.0 - 2026-12-29
 
 - Charvi for Piper: a copy of the Maya 2 voice, on Mac, Windows and Linux. New installations get her by
