@@ -72,7 +72,7 @@ def test_svara_codes_are_sorted_by_level_and_bad_frames_are_dropped() -> None:
     assert len(to_frames([])) == 0
 
 
-LEVELS = {"meera": 0.1, "arjun": 0.2, "jahnavi": 0.7}
+LEVELS = {"meera": 0.1, "arjun": 0.2, "jahnavi": 0.7, "charvi": 0.8}
 
 
 @pytest.fixture
@@ -112,11 +112,13 @@ def test_piper_offers_a_trained_voice_only_when_its_files_are_there(
     assert [v.id for v in piper.voices] == ["meera", "arjun"]
     folder = tmp_path / TRAINED_FOLDER
     folder.mkdir()
-    (folder / "ml_IN-jahnavi-medium.onnx").touch()
-    assert "jahnavi" not in {v.id for v in piper.voices}, "its settings file is missing"
-    (folder / "ml_IN-jahnavi-medium.onnx.json").touch()
-    assert piper.voices[-1].id == "jahnavi"
-    assert piper.synthesize("ഒന്ന്", "jahnavi", "", 1)[0] == pytest.approx(0.7)
+    for voice in ("jahnavi", "charvi"):
+        (folder / f"ml_IN-{voice}-medium.onnx").touch()
+        assert voice not in {v.id for v in piper.voices}, "its settings file is missing"
+        (folder / f"ml_IN-{voice}-medium.onnx.json").touch()
+        assert piper.voices[-1].id == voice
+        assert piper.synthesize("ഒന്ന്", voice, "", 1)[0] == pytest.approx(LEVELS[voice])
+        piper.unload()
 
 
 def test_piper_failures_are_explained(piper: PiperEngine, monkeypatch: pytest.MonkeyPatch) -> None:

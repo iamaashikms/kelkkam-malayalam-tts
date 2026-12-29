@@ -4,8 +4,8 @@ title: "Kelkkam: Malayalam text to speech"
 type: software
 authors:
   - alias: iamaashikms
-version: 2.1.0
-date-released: 2026-12-27
+version: 2.2.0
+date-released: 2026-12-29
 license: GPL-3.0-or-later
 repository-code: https://github.com/iamaashikms/kelkkam-malayalam-tts
 abstract: >-

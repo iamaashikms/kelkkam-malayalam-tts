@@ -113,8 +113,8 @@ def main() -> int:
                 print("Check your internet connection and run this again.", file=sys.stderr)
                 return 1
         if engine_id == "piper" and not download_trained_voices(models_dir):
-            print("Jahnavi for Piper could not be downloaded. Everything else works without her.")
-            print("Run the setup again later to add her.")
+            print("Not all of Piper's extra voices could be downloaded. Everything else works.")
+            print("Run the setup again later to add them.")
         print(f"{engine.label} is ready.")
     return 0
 
