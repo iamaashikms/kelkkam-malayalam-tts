@@ -60,7 +60,7 @@ def main() -> None:
     # --inexact keeps uv itself, which lives in the same environment.
     run(uv, "sync", "--locked", "--inexact", "--quiet", "--python", python, *options)
 
-    size = "3.8 GB" if HAS_APPLE_CHIP else "200 MB"
+    size = "3.9 GB" if HAS_APPLE_CHIP else "250 MB"
     print(f"→ Preparing the speech models ({size} the first time)", flush=True)
     run(python, "-m", "scripts.download_models", *engines)
     ready.touch()

@@ -137,9 +137,9 @@ Ask this first: it gives the exact ids to use, and tells which engines are insta
 |---|---|---|
 | `maya` | `Jahnavi` `Charvi` `Malini` `Vaidehi` `Ahana` (women), `Anirban` `Vasant` `Siddhant` `Nakul` `Satvik` (men) | none |
 | `svara` | `Malayalam (Female)` `Malayalam (Male)` | `neutral` `happy` `sad` `fear` `anger` `surprise` `disgust` |
-| `piper` | `meera` `jahnavi` (women), `arjun` (man) | none |
+| `piper` | `meera` `jahnavi` `charvi` (women), `arjun` (man) | none |
 
-Ids are case-sensitive: `Jahnavi` belongs to Maya, `jahnavi` to Piper. `formats` is only `["wav"]` when
+Ids are case-sensitive: `Charvi` belongs to Maya, `charvi` to Piper. `formats` is only `["wav"]` when
 FFmpeg is not installed.
 
 ### `POST /api/jobs`
