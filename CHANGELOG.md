@@ -1,5 +1,10 @@
 # Changelog
 
+## 2.2.0 - 2026-12-29
+
+- Charvi for Piper: a copy of the Maya 2 voice, on Mac, Windows and Linux. New installations get her by
+  themselves. To add her to an existing one, run `./scripts/setup.sh`, or `start.bat --setup` on Windows
+
 ## 2.1.0 - 2026-12-27
 
 - Kelkkam runs on Windows 10 and 11 and on Linux, with Piper's three voices. Maya 2 and Svara still need a

@@ -24,6 +24,7 @@ pytestmark = pytest.mark.model
         ("svara", "Malayalam (Male)", "sad"),
         ("piper", "meera", ""),
         ("piper", "jahnavi", ""),
+        ("piper", "charvi", ""),
     ],
 )
 def test_real_speech_is_made_without_the_internet(
