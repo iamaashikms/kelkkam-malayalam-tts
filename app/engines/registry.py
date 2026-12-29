@@ -21,4 +21,4 @@ def create_engines(models_dir: Path) -> tuple[TTSEngine, ...]:
     piper = PiperEngine(models_dir)
     if not has_apple_chip():
         return (piper,)
-    return (MayaEngine(models_dir), SvaraEngine(models_dir), piper)
+    return (piper, MayaEngine(models_dir), SvaraEngine(models_dir))

@@ -37,6 +37,10 @@ def test_a_missing_engine_says_how_to_add_it(tmp_path: Path) -> None:
             engine.load()
 
 
+def test_piper_comes_first_because_the_page_selects_the_first_engine(tmp_path: Path) -> None:
+    assert create_engines(tmp_path)[0].id == "piper"
+
+
 def test_only_piper_is_offered_without_an_apple_chip(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:

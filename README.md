@@ -125,9 +125,9 @@ Kelkkam, delete its folder: everything it downloaded is inside.
 
 | Engine | Best for | Voices | Ten minutes of speech take | Memory |
 |---|---|---|---|---|
-| **Maya 2** (default, Mac only) | Finished narration; the most natural | Women: Jahnavi, Charvi, Malini, Vaidehi, Ahana<br>Men: Anirban, Vasant, Siddhant, Nakul, Satvik | 1 to 2 minutes | 5 GB |
+| **Piper** (default) | Quick drafts and slower computers; sounds plainer. **Also on Windows and Linux** | Women: Meera, Jahnavi, Charvi<br>Man: Arjun | about 10 seconds | under 1 GB |
+| **Maya 2** (Mac only) | Finished narration; the most natural | Women: Jahnavi, Charvi, Malini, Vaidehi, Ahana<br>Men: Anirban, Vasant, Siddhant, Nakul, Satvik | 1 to 2 minutes | 5 GB |
 | **Svara** (optional, Mac only) | Stories: happy, sad, fearful, angry, surprised, disgusted | One woman, one man | about 14 minutes | 5 GB |
-| **Piper** | Quick drafts and slower computers; sounds plainer. **Also on Windows and Linux** | Women: Meera, Jahnavi, Charvi<br>Man: Arjun | about 10 seconds | under 1 GB |
 
 Measured on a MacBook Pro M4 Pro with 24 GB. A speech recogniser understood all three engines well: most
 voices had 2 to 5% of letters different, including its own mistakes. See

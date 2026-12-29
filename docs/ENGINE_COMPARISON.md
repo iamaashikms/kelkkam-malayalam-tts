@@ -5,12 +5,13 @@ Which open Malayalam text-to-speech models exist, how well they work on a Mac, a
 
 Researched and measured on 26 December 2026, on a MacBook Pro M4 Pro with 24 GB.
 
-**Default: Maya 2 Native (8-bit), run by mlx-audio.** It is the only option found that combines native
+**Most natural: Maya 2 Native (8-bit), run by mlx-audio.** It is the only option found that combines native
 Malayalam voices, mixed Malayalam and English, a permissive licence, a download without an account,
 and maintained support for the Mac's graphics chip.
 
 **Also offered since version 1.1:** Svara, because it can act a mood, and Piper, because it is over 30
-times faster and very small.
+times faster and very small. Since version 2.3 Piper is selected when the app opens; it is also the engine
+that runs on every system.
 
 ## Candidates
 

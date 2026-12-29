@@ -6,7 +6,8 @@ For installing, see the [README](../README.md#install).
 
 1. Open the `kelkkam-malayalam-tts` folder and double-click **Start Malayalam TTS.command**
    (on Windows **start.bat**, on Linux run `./start.sh`). A Terminal window opens, then the app appears in your browser.
-2. Paste your text and choose an engine and a voice.
+2. Paste your text and choose an engine and a voice. Piper, the fastest, is selected at first; the page
+   remembers your choice.
 3. Press **Convert to Speech**. The first time takes a few seconds longer, while the voice loads.
 4. Listen, adjust the sound if you like, then download the MP3, WAV or M4A.
 
